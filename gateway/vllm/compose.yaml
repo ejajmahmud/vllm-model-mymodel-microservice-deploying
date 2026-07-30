@@ -1,0 +1,60 @@
+# Local vLLM server on the RTX 4090, OpenAI-compatible on :8000.
+# GPU via CDI (`nvidia-ctk cdi list` should show nvidia.com/gpu=0).
+# Driven by the Taskfile:  task vllm:up | task vllm:logs | task vllm:down
+#
+# Non-secret launch settings live in committed config.env. The Taskfile passes
+# that profile to Compose while ppx injects gateway/.env and .env.pp; the
+# gateway (../config.yaml) talks to the `local-coder` name exposed here.
+services:
+    vllm:
+        image: docker.io/vllm/vllm-openai:v0.11.2
+        container_name: vllm-local
+        restart: unless-stopped
+        ipc: host
+        ports:
+            - 8000:8000
+
+        devices:
+            - nvidia.com/gpu=0
+
+        security_opt:
+            - label=disable
+
+        # LOCAL_VLLM_TOKEN comes from the committed gateway .env (localhost-bound
+        # handshake, not a managed secret). HF_TOKEN is dev-audience (vault
+        # dtm-dev), outside the gateway agent's world: export it in your shell
+        # (owner session: `pp item view pass://dtm-dev/huggingface/token`) before
+        # `task vllm:up` when pulling gated models.
+        environment:
+            - HF_TOKEN=${HF_TOKEN:-}
+            - LOCAL_VLLM_API_KEY=${LOCAL_VLLM_TOKEN:-local-vllm-key}
+            # Runtime LoRA hot-swap (/v1/load_lora_adapter); adapters live under
+            # ${HF_HOME}/loras so they ride the HF-cache mount (see pods/tune/README.md).
+            - VLLM_ALLOW_RUNTIME_LORA_UPDATING=${VLLM_LORA_HOT_SWAP}
+
+        volumes:
+            # The profile pins the host cache containing the exact snapshot.
+            - ${HF_HOME}:/root/.cache/huggingface
+
+        # vLLM auto-detects AWQ/GPTQ quantization from the model config, so the same
+        # flags work for quantized and fp16 models. tool-call-parser must match the
+        # model family (hermes = Qwen; see vllm/README.md for others).
+        command:
+            - "--model=${VLLM_MODEL}"
+            - "--served-model-name=local-coder"
+            - "--api-key=${LOCAL_VLLM_TOKEN:-local-vllm-key}"
+            - "--max-model-len=${VLLM_MAX_LEN}"
+            - "--gpu-memory-utilization=${VLLM_GPU_UTIL}"
+            # Bounds concurrent sequences and sampler warm-up memory, not completion length.
+            - "--max-num-seqs=${VLLM_MAX_NUM_SEQS}"
+            - "--enable-auto-tool-choice"
+            - "--tool-call-parser=${VLLM_TOOL_PARSER}"
+            - "--enable-lora"
+            - "--max-loras=${VLLM_MAX_LORAS}"
+            - "--max-lora-rank=${VLLM_MAX_LORA_RANK}"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+
+# secrets:
+#   hf-token:
+#     environment: HF_TOKEN

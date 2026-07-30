@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+# Single entrypoint for the LLM gateway. Secrets are injected at runtime from
+# Proton Pass via `./ppx` (the `gateway` pp agent resolving .env.pp), so nothing
+# sensitive lives on disk. The `up`/`restart` tasks use `gw-start`, which falls
+# back to 1Password (degraded, no DB) when Proton Pass is unreachable. Run
+# `task` for the list.
+
+version: '3'
+
+vars:
+    _0: '{{.TASK_DIR}}'
+    GATEWAY_URL: http://localhost:4000/v1
+    PP: '{{._0}}/ppx'
+
+tasks:
+    default:
+        cmd: task --list
+        silent: true
+
+    # -------
+    # Gateway
+    # -------
+    up:
+        desc: Start the LiteLLM gateway (Proton Pass, falls back to 1Password).
+        cmd: '{{._0}}/gw-start {{.CLI_ARGS}}'
+        aliases: [start]
+
+    down:
+        desc: Stop the full Compose gateway or its named degraded fallback.
+        cmds:
+            - 'podman compose down {{.CLI_ARGS}}'
+            - |
+              if podman container exists llm-gateway; then
+                  podman stop --time 15 llm-gateway
+                  podman rm llm-gateway
+              fi
+        aliases: [stop]
+
+    logs:
+        desc: Follow logs from the full or degraded gateway container.
+        cmd: podman logs -f {{.CLI_ARGS}} llm-gateway
+
+    restart:
+        desc: Recreate the gateway (after editing config.yaml).
+        cmds:
+            - task: down
+            - '{{._0}}/gw-start'
+
+    boot:install:
+        desc: Install + enable the systemd --user unit so the gateway restarts on boot.
+        cmds:
+            - 'ln -sf {{._0}}/llm-gateway.service "$HOME/.config/systemd/user/llm-gateway.service"'
+            - 'systemctl --user daemon-reload'
+            - 'systemctl --user enable --now llm-gateway.service'
+
+    boot:uninstall:
+        desc: Disable + remove the systemd user unit; leave a running container untouched.
+        cmds:
+            - 'systemctl --user disable llm-gateway.service 2>/dev/null || true'
+            - 'rm -f "$HOME/.config/systemd/user/llm-gateway.service"'
+            - 'systemctl --user daemon-reload'
+
+    boot:status:
+        desc: Show the boot unit's enable/active state.
+        cmd: 'systemctl --user status --no-pager llm-gateway.service || true'
+
+    up:native:
+        desc: Run the gateway natively via uv instead of a container.
+        cmd: '{{.PP}} {{._0}}/run-litellm.sh'
+
+    # ----
+    # vLLM (local, on the 4090)
+    # ----
+    vllm:up:
+        desc: Start the pinned local vLLM profile on the 4090.
+        dir: vllm
+        cmd: '../ppx podman compose --env-file config.env up -d {{.CLI_ARGS}}'
+
+    vllm:down:
+        desc: Stop local vLLM.
+        dir: vllm
+        cmd: podman compose --env-file config.env down {{.CLI_ARGS}}
+
+    vllm:logs:
+        desc: Follow vLLM logs.
+        dir: vllm
+        cmd: podman compose --env-file config.env logs -f {{.CLI_ARGS}}
+
+    # ----------------------------------
+    # Ternary Bonsai (operator sessions)
+    # ----------------------------------
+    ternary:install:
+        desc: Install the user unit without enabling it at boot.
+        cmds:
+            - 'mkdir -p "$HOME/.config/systemd/user"'
+            - 'ln -sfnT {{._0}}/ternary/ternary-bonsai-27b.service "$HOME/.config/systemd/user/ternary-bonsai-27b.service"'
+            - 'test "$(readlink -f "$HOME/.config/systemd/user/ternary-bonsai-27b.service")" = "$(readlink -f {{._0}}/ternary/ternary-bonsai-27b.service)"'
+            - systemctl --user daemon-reload
+
+    ternary:preflight:
+        desc: Verify the exact artifacts and idle 4090 admission gate.
+        cmd: 'set -a; . {{._0}}/ternary/config.env; set +a; uv --project "$TERNARY_PROJECT" run python -m mymodel.ternary preflight'
+
+    ternary:up:
+        desc: Start one bounded Ternary advisor session; never enable it at boot.
+        deps: [ternary:install]
+        cmd: systemctl --user start ternary-bonsai-27b.service
+
+    ternary:down:
+        desc: Stop the Ternary session and its complete process cgroup.
+        cmd: systemctl --user stop ternary-bonsai-27b.service
+
+    ternary:status:
+        desc: Show systemd state and verify the live model endpoint.
+        cmds:
+            - 'systemctl --user status --no-pager ternary-bonsai-27b.service || true'
+            - 'set -a; . {{._0}}/ternary/config.env; set +a; uv --project "$TERNARY_PROJECT" run python -m mymodel.ternary status'
+
+    ternary:logs:
+        desc: Follow the bounded Ternary session journal.
+        cmd: journalctl --user -fu ternary-bonsai-27b.service
+
+    # -----------------
+    # Discover & verify
+    # -----------------
+    discover:
+        desc: Print the Modal endpoint's served model id(s) for config.yaml.
+        cmd: '{{.PP}} {{._0}}/discover-modal-model.sh'
+
+    test:
+        desc: 'Chat through the gateway. Usage: task test -- <model> (default glm-5.2).'
+        cmd: '{{.PP}} {{._0}}/test-gateway.sh {{.CLI_ARGS}}'
+
+    test:modal:
+        desc: Chat against the Modal endpoint directly (bypass gateway).
+        cmd: '{{.PP}} {{._0}}/test-modal-direct.sh'
+
+    test:anthropic:
+        desc: 'Smoke-test the Anthropic /v1/messages surface Claude Code uses. Usage: task test:anthropic
+            -- <model> (default glm-5.2).'
+        cmd: '{{.PP}} {{._0}}/test-anthropic.sh {{.CLI_ARGS}}'
+
+    # -------
+    # Harnesses
+    # -------
+    claude:
+        desc: 'Launch Claude Code pointed at the gateway (Anthropic /v1/messages). Usage: task
+            claude -- [claude args...]'
+        cmd: '{{.PP}} {{._0}}/claude-gateway.sh {{.CLI_ARGS}}'
+
+    droid:
+        desc: 'Launch Droid pointed at the gateway (OpenAI /v1/chat/completions). Usage: task
+            droid -- [droid args...] (uses the configured Factory custom-model default).'
+        cmd: '{{.PP}} droid {{.CLI_ARGS}}'
+
+    # -----------
+    # Proton Pass
+    # -----------
+    secrets:check:
+        desc: Verify all secret references in .env.pp resolve (no values printed).
+        cmd: '{{.PP}} sh -c ''echo "all secret references resolved OK"'' '

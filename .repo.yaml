@@ -1,0 +1,28 @@
+# Changes here will be overwritten by Copier
+_commit: v0.1.6
+_src_path: /home/robbd/my/corpus
+build_system: uv
+caption: Simple example code for running models on local GPU via vLLM and communicating
+    via Quart.
+cicd: true
+current: backlog
+deps: []
+has_docs: false
+has_tests: false
+host: gitlab.com
+host_group: doering-ai
+host_path: apps/model
+package: mymodel
+path: apps/model
+planned: backlog
+precommit: false
+priority: P4
+pyver: 13
+tagline: ''
+tags:
+- py
+- ai
+title: myModel
+uid: my-model
+variety: ''
+wf_stage: 5

@@ -1,0 +1,7 @@
+# Env files may contain literal secrets; only *.op (op:// references) are safe,
+# but ignore both by default. Commit only the *.example templates.
+.env
+.env.op
+.venv/
+__pycache__/
+*.log

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Non-secret, content-free OpenTelemetry policy shared by every gateway launcher.
+# The loopback Collector is the privacy boundary and remote fan-out owner.
+
+export LITELLM_OTEL_V2="true"
+export OTEL_EXPORTER="otlp_http"
+export OTEL_ENDPOINT="http://127.0.0.1:4318"
+export OTEL_SERVICE_NAME="llm-gateway"
+export OTEL_ENVIRONMENT_NAME="workstation"
+export OTEL_RESOURCE_ATTRIBUTES="service.namespace=doering-ai,service.version=0.5.0,gitlab.project.id=73716301,gitlab.project.name=model"
+
+# Request/response bodies are never telemetry. Empty baggage lists prevent
+# caller metadata, user identity, and team metadata from becoming attributes.
+export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT="no_content"
+export LITELLM_OTEL_INTEGRATION_ENABLE_METRICS="true"
+export LITELLM_OTEL_LEGACY_COMPAT="false"
+export LITELLM_OTEL_BAGGAGE_PROMOTED_KEYS=""
+export LITELLM_OTEL_BAGGAGE_METADATA_KEYS=""
+export LITELLM_OTEL_BAGGAGE_TEAM_METADATA_KEYS=""

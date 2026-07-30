@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# gw-start — start the LiteLLM gateway with readiness-gated secret fallbacks.
+#
+# Full mode uses Proton Pass plus the database-backed image. A successful
+# container spawn is not enough: the health endpoint must become ready before
+# this script reports DB, virtual-key, or spend support.
+#
+# If full mode is unavailable, Proton Pass starts the non-database image first;
+# 1Password is the last fallback. Both degraded paths serve models and
+# master-key auth, but intentionally omit DATABASE_URL, virtual keys, and spend
+# logging. Secret values reach Podman through inherited environment variables,
+# never command-line arguments. Run task restart to retry full mode.
+set -euo pipefail
+
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$dir"
+
+ready_url="${GATEWAY_READY_URL:-http://127.0.0.1:4000/health/liveliness}"
+startup_checks="${GATEWAY_STARTUP_CHECKS:-45}"
+startup_interval="${GATEWAY_STARTUP_INTERVAL:-2}"
+export GATEWAY_CONFIG="$dir/config.yaml"
+. "$dir/otel-env"
+
+wait_until_ready() {
+    local attempt
+    for ((attempt = 1; attempt <= startup_checks; attempt++)); do
+        if curl --silent --fail --max-time 2 "$ready_url" >/dev/null; then
+            return 0
+        fi
+        if ((attempt < startup_checks)); then
+            sleep "$startup_interval"
+        fi
+    done
+    return 1
+}
+
+cleanup_gateway() {
+    podman compose down 2>/dev/null || true
+    podman stop --time 15 llm-gateway 2>/dev/null || true
+    podman rm --force llm-gateway 2>/dev/null || true
+}
+
+read -r -d '' degraded_command <<'DEGRADED' || true
+set -euo pipefail
+
+export LITELLM_MASTER_KEY="$LITELLM_TOKEN"
+export MODAL_KEY="$MODAL_ID"
+export MODAL_SECRET="$MODAL_TOKEN"
+export MODAL_DUMMY_KEY="${MODAL_DUMMY_KEY:-dummy}"
+export LOCAL_VLLM_API_KEY="${LOCAL_VLLM_TOKEN:-local-vllm-key}"
+export LOCAL_GGUF_API_BASE="${LOCAL_GGUF_API_BASE:-http://127.0.0.1:8001/v1}"
+export LOCAL_GGUF_API_KEY="${LOCAL_GGUF_TOKEN:-local-bonsai-key}"
+export DEEPSEEK_API_KEY="$DEEPSEEK_TOKEN"
+export OPENROUTER_API_KEY="$OPENROUTER_TOKEN"
+export ANTHROPIC_API_KEY="${ANTHROPIC_TOKEN:-}"
+
+podman run -d \
+    --name llm-gateway \
+    --network host \
+    --restart unless-stopped \
+    --volume "$GATEWAY_CONFIG:/app/config.yaml:ro" \
+    --security-opt label=disable \
+    --env LITELLM_MASTER_KEY \
+    --env MODAL_API_BASE \
+    --env MODAL_KEY \
+    --env MODAL_SECRET \
+    --env MODAL_DUMMY_KEY \
+    --env LOCAL_VLLM_API_BASE \
+    --env LOCAL_VLLM_API_KEY \
+    --env LOCAL_GGUF_API_BASE \
+    --env LOCAL_GGUF_API_KEY \
+    --env DEEPSEEK_API_KEY \
+    --env OPENROUTER_API_KEY \
+    --env ANTHROPIC_API_KEY \
+    --env LITELLM_OTEL_V2 \
+    --env OTEL_EXPORTER \
+    --env OTEL_ENDPOINT \
+    --env OTEL_SERVICE_NAME \
+    --env OTEL_ENVIRONMENT_NAME \
+    --env OTEL_RESOURCE_ATTRIBUTES \
+    --env OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT \
+    --env LITELLM_OTEL_INTEGRATION_ENABLE_METRICS \
+    --env LITELLM_OTEL_LEGACY_COMPAT \
+    --env LITELLM_OTEL_BAGGAGE_PROMOTED_KEYS \
+    --env LITELLM_OTEL_BAGGAGE_METADATA_KEYS \
+    --env LITELLM_OTEL_BAGGAGE_TEAM_METADATA_KEYS \
+    ghcr.io/berriai/litellm:main-stable \
+    --config=/app/config.yaml --port=4000 --num_workers=1
+DEGRADED
+
+# --- Primary path: Proton Pass (full mode) -----------------------------------
+if "$dir/ppx" podman compose up -d "$@"; then
+    if wait_until_ready; then
+        echo "gw-start: started via Proton Pass (full mode — DB + virtual keys + spend)." >&2
+        exit 0
+    fi
+    echo "gw-start: full mode did not become ready; database features are unavailable." >&2
+else
+    echo "gw-start: Proton Pass full mode could not spawn." >&2
+fi
+cleanup_gateway
+
+# --- First fallback: Proton Pass (degraded mode) -----------------------------
+echo "gw-start: trying Proton Pass degraded mode without database features..." >&2
+if "$dir/ppx" bash -c "$degraded_command"; then
+    if wait_until_ready; then
+        echo "gw-start: started via Proton Pass degraded mode — no DB, virtual keys, or spend." >&2
+        exit 0
+    fi
+    echo "gw-start: Proton Pass degraded mode did not become ready." >&2
+else
+    echo "gw-start: Proton Pass degraded mode could not spawn." >&2
+fi
+cleanup_gateway
+
+# --- Last fallback: 1Password (degraded mode) --------------------------------
+echo "gw-start: falling back to 1Password degraded mode..." >&2
+OP_TOKEN="$(systemd-creds --user decrypt --name=op_token \
+    "$HOME/.config/systemd/user/op_token.cred" - 2>/dev/null)" || {
+    echo "gw-start: cannot decrypt op_token.cred — no fallback available." >&2
+    exit 1
+}
+export OP_SERVICE_ACCOUNT_TOKEN="$OP_TOKEN"
+
+# The dev 1Password Environment ID (same as corpus-op-creds-refresh uses).
+DEVENV='hn2ul2oanz6ejnc7qkn2odxcgm'
+
+# Source non-secret provider coordinates before entering the environment.
+set -a
+. "$dir/.env" 2>/dev/null || true
+set +a
+
+if op run --environment "$DEVENV" --no-masking -- bash -c "$degraded_command"; then
+    if wait_until_ready; then
+        echo "gw-start: started via 1Password degraded mode — no DB, virtual keys, or spend." >&2
+        echo "gw-start: run task restart when Proton Pass or the database recovers." >&2
+        exit 0
+    fi
+    echo "gw-start: 1Password degraded mode did not become ready." >&2
+else
+    echo "gw-start: 1Password degraded mode could not spawn." >&2
+fi
+cleanup_gateway
+exit 1

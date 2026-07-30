@@ -1,0 +1,79 @@
+{
+  "_comment": "Merge these model-related fields into ~/.factory/settings.json. `model` is the LiteLLM alias; Factory selectors must use the matching `custom:...` id. All four models authenticate with ${LITELLM_TOKEN} from Droid's environment. Launch through droid-glm/ppx; sync-agents --agent droid enforces the environment reference without changing unrelated Factory settings.",
+  "customModels": [
+    {
+      "model": "glm-5.2",
+      "id": "custom:GLM-5.2-[Wafer]-0",
+      "index": 0,
+      "baseUrl": "http://localhost:4000/v1",
+      "apiKey": "${LITELLM_TOKEN}",
+      "displayName": "GLM 5.2 [Wafer]",
+      "maxOutputTokens": 65536,
+      "noImageSupport": true,
+      "provider": "generic-chat-completion-api"
+    },
+    {
+      "model": "local-coder",
+      "id": "custom:Local-Coder-[4090]-0",
+      "index": 1,
+      "baseUrl": "http://localhost:4000/v1",
+      "apiKey": "${LITELLM_TOKEN}",
+      "displayName": "Local Coder [4090]",
+      "maxOutputTokens": 65536,
+      "noImageSupport": true,
+      "provider": "generic-chat-completion-api"
+    },
+    {
+      "model": "deepseek-v4-flash",
+      "id": "custom:DeepSeek-V4-[Flash]-0",
+      "index": 2,
+      "baseUrl": "http://localhost:4000/v1",
+      "apiKey": "${LITELLM_TOKEN}",
+      "displayName": "DeepSeek Flash",
+      "maxOutputTokens": 65536,
+      "noImageSupport": true,
+      "provider": "generic-chat-completion-api"
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "id": "custom:DeepSeek-V4-[Pro]-0",
+      "index": 3,
+      "baseUrl": "http://localhost:4000/v1",
+      "apiKey": "${LITELLM_TOKEN}",
+      "displayName": "DeepSeek Pro",
+      "maxOutputTokens": 65536,
+      "noImageSupport": true,
+      "provider": "generic-chat-completion-api"
+    }
+  ],
+  "sessionDefaultSettings": {
+    "model": "custom:GLM-5.2-[Wafer]-0",
+    "reasoningEffort": "high",
+    "autonomyMode": "auto-high",
+    "interactionMode": "auto",
+    "autonomyLevel": "high"
+  },
+  "missionModelSettings": {
+    "validationWorkerModel": "custom:GLM-5.2-[Wafer]-0",
+    "validationWorkerReasoningEffort": "high",
+    "workerModel": "custom:GLM-5.2-[Wafer]-0",
+    "workerReasoningEffort": "high",
+    "skipUserTesting": true
+  },
+  "modelFavorites": [
+    "custom:GLM-5.2-[Wafer]-0",
+    "custom:DeepSeek-V4-[Pro]-0",
+    "gemini-3.5-flash"
+  ],
+  "missionOrchestratorModel": "custom:GLM-5.2-[Wafer]-0",
+  "missionOrchestratorReasoningEffort": "high",
+  "subagentModelSettings": {
+    "lightModel": "kimi-k2.7-code",
+    "lightReasoningEffort": "high",
+    "mediumModel": "custom:GLM-5.2-[Wafer]-0",
+    "mediumReasoningEffort": "high",
+    "heavyModel": "custom:GLM-5.2-[Wafer]-0",
+    "heavyReasoningEffort": "high"
+  },
+  "compactionModel": "gemini-3.5-flash"
+}

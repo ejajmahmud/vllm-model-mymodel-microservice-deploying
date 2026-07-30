@@ -1,0 +1,60 @@
+# Personal LLM gateway (LiteLLM proxy). Driven by the Taskfile, which injects
+# secrets via Proton Pass:  task up | task logs | task down
+# (Direct use also works once env vars are present:
+#  `./ppx podman compose up -d`.)
+#
+# Host networking means the gateway listens on the host at :4000 and can reach
+# a local vLLM server at localhost:8000 with no container/host name juggling.
+services:
+    litellm:
+        # The -database variant ships the Prisma client that DATABASE_URL
+        # (virtual keys, spend logs) requires; the plain image lacks it.
+        image: ghcr.io/berriai/litellm-database:main-stable
+        container_name: llm-gateway
+        restart: unless-stopped
+        network_mode: host
+        # Secrets are injected by `ppx` (pp run over .env.pp, under the
+        # `gateway` pp agent) into this process's environment; non-secret
+        # coords come from the committed .env. The container never runs pp.
+        environment:
+            - LITELLM_MASTER_KEY=${LITELLM_TOKEN}
+            - MODAL_API_BASE=${MODAL_API_BASE}
+            - MODAL_KEY=${MODAL_ID}
+            - MODAL_SECRET=${MODAL_TOKEN}
+            - MODAL_DUMMY_KEY=${MODAL_DUMMY_KEY:-dummy}
+            - LOCAL_VLLM_API_BASE=${LOCAL_VLLM_API_BASE}
+            - LOCAL_VLLM_API_KEY=${LOCAL_VLLM_TOKEN:-local-vllm-key}
+            - LOCAL_GGUF_API_BASE=${LOCAL_GGUF_API_BASE:-http://127.0.0.1:8001/v1}
+            - LOCAL_GGUF_API_KEY=${LOCAL_GGUF_TOKEN:-local-bonsai-key}
+            - DEEPSEEK_API_KEY=${DEEPSEEK_TOKEN}
+            - OPENROUTER_API_KEY=${OPENROUTER_TOKEN}
+            - ANTHROPIC_API_KEY=${ANTHROPIC_TOKEN}
+            # Postgres over the salt->mind haloy tunnel; host networking makes
+            # the tunnel's localhost:15432 reachable in-container (MEMY-222).
+            - DATABASE_URL=${DATABASE_URL}
+            # LiteLLM emits content-free GenAI traces and metrics to the
+            # loopback fleet Collector. gw-start owns these non-secret values.
+            - LITELLM_OTEL_V2=${LITELLM_OTEL_V2}
+            - OTEL_EXPORTER=${OTEL_EXPORTER}
+            - OTEL_ENDPOINT=${OTEL_ENDPOINT}
+            - OTEL_SERVICE_NAME=${OTEL_SERVICE_NAME}
+            - OTEL_ENVIRONMENT_NAME=${OTEL_ENVIRONMENT_NAME}
+            - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES}
+            - OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=${OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT}
+            - LITELLM_OTEL_INTEGRATION_ENABLE_METRICS=${LITELLM_OTEL_INTEGRATION_ENABLE_METRICS}
+            - LITELLM_OTEL_LEGACY_COMPAT=${LITELLM_OTEL_LEGACY_COMPAT}
+            - LITELLM_OTEL_BAGGAGE_PROMOTED_KEYS=${LITELLM_OTEL_BAGGAGE_PROMOTED_KEYS}
+            - LITELLM_OTEL_BAGGAGE_METADATA_KEYS=${LITELLM_OTEL_BAGGAGE_METADATA_KEYS}
+            - LITELLM_OTEL_BAGGAGE_TEAM_METADATA_KEYS=${LITELLM_OTEL_BAGGAGE_TEAM_METADATA_KEYS}
+        volumes:
+            - ./config.yaml:/app/config.yaml:ro
+        security_opt:
+            - label=disable
+        command:
+            - "--config=/app/config.yaml"
+            - "--port=4000"
+            - "--num_workers=1"
+
+# secrets:
+#   master-key:
+#     environment: LITELLM_MASTER_KEY

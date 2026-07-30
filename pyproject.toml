@@ -1,0 +1,199 @@
+###################
+### I. METADATA ###
+###################
+[project]
+name = "my-model"
+version = "0.5.0"
+description = "Microservice for deploying local LLMs served over HTTP."
+readme = "README.md"
+authors = [{ name = "Robb Doering", email = "robb@doering.ai" }]
+license = "MPL-2.0"
+requires-python = ">=3.13"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3.13",
+    "Framework :: Pydantic :: 2",
+    "Typing :: Typed",
+]
+
+urls = { Homepage = "https://gitlab.com/doering-ai/apps/model" }
+
+
+########################
+### II. DEPENDENCIES ###
+########################
+dependencies = [
+    "aiohttp>=3.12.15",
+    "huggingface-hub>=1.2.3",
+    "hypercorn>=0.18.0",
+    "mdformat>=0.7.22",
+    "more-itertools>=10.7.0",
+    "my-basis",
+    "nougat-ocr>=0.1.17",
+    "pydantic<2.13",
+    "pypdf>=6.4.0",
+    "quart>=0.20.0",
+    "regex>=2025.11.3",
+    "torch>=2.9.1",
+    "tqdm>=4.67.1",
+    "transformers>=4.57.2",
+    "vllm>=0.12.0",
+]
+
+[dependency-groups]
+dev = [{ include-group = "cli" }, { include-group = "eval" }, { include-group = "test" }]
+
+# Sub-groups for development dependencies
+cli = ["bpython>=0.26", "better-exceptions>=0.3.3"]
+# Evaluation dependencies for type checking, linting, and code analysis
+eval = [
+    "ruff>=0.14.14",
+    "pyrefly>=0.61.0",
+    "types-regex>=2024.11.6",
+    "mdformat>=1.0.0",
+    "myform>=0.8.5",
+    "taplo>=0.9.3",
+]
+# Test dependencies
+test = ["pytest>=8.0"]
+
+[tool.uv]
+# This 10-day buffer is a critical cybersafety measure; do not remove without an alternative!
+exclude-newer = "10 days"
+
+[tool.uv.exclude-newer-package]
+# Put any dependencies that you're working on/with in this list to exempt them from the buffer
+my-basis = false
+myform   = false
+
+[tool.uv.sources]
+# Public read-only mirror; pinned to the rev whose `my` API this repo targets.
+my-basis = { git = "https://gitlab.com/doering-ai/libs/basis.git", tag = "stable" }
+
+#########################
+### III. BUILD SYSTEM ###
+#########################
+[build-system]
+requires      = ["uv_build>=0.11.7,<0.12"]
+build-backend = "uv_build"
+[tool.uv.build-backend]
+module-name = "mymodel"
+module-root = ""
+
+
+#############################
+### IV. DEVELOPMENT TOOLS ###
+#############################
+
+# ------
+# Typing
+# ------
+[tool.pyrefly]
+project-includes       = ["mymodel/**/*.py*", "tests/**/*.py*"]
+min-severity           = 'warn'
+python-version         = "3.13"
+check-unannotated-defs = true
+permissive-ignores     = true
+search-path            = ['.']
+
+[tool.pyrefly.errors]
+missing-source        = false
+implicit-any          = false
+unannotated-parameter = false
+no-access             = 'error'
+unused-ignore         = 'error'
+unannotated-attribute = 'error'
+
+# -------
+# Linting
+# -------
+[tool.ruff]
+indent-width = 4
+line-length  = 100
+
+[tool.ruff.format]
+quote-style                = "single"
+indent-style               = "space"
+skip-magic-trailing-comma  = false
+line-ending                = "auto"
+docstring-code-format      = true
+docstring-code-line-length = "dynamic"
+
+[tool.ruff.lint]
+select = [
+    "A",     # builtins
+    "ASYNC", # async
+    "B",     # bugbear
+    "C4",    # comprehensions
+    "D",     # PyDocStyle
+    "E",     # PyCodeStyle errors
+    "F",     # PyFlakes
+    "FA",    # annotations
+    "FAST",  # FastAPI
+    "ISC",   # implicit-str-concat
+    "N",     # Naming
+    "TC",    # type checking
+    "NPY",   # numpy
+    "PIE",   # misc.
+    "PLE",   # PyLint errors
+    "PTH",   # use pathlib
+    "PERF",  # performance
+    "PT",    # pytest
+    "PD",    # pandas
+    "RUF",   # ruff
+    "SIM",   # simplification
+    "UP",    # upgrade 2.7 idioms
+]
+
+ignore = [
+    # Bugbear
+    "B009",
+    "B905",
+
+    # Comprehensions
+    "C408",
+    "C413",
+
+    # PyCodeStyle
+    "E266",
+    "E731", # allow lambdas
+
+    # Naming
+    "N999",
+
+    # PyLint errors
+    "PT013",
+    "PT018",
+
+    # Ruff
+    "RUF022",
+
+    # Simplify
+    "SIM102", # combine nested ifs
+    "SIM114", # combine if branches
+    "SIM118",
+
+    # PyDocStyle
+    "D100", # docstrings for modules
+    "D104", # docstrings for packages 
+    "D105", # docstrings for magic methods 
+    "D410", # blank line after docstring sections
+    "D411", # blank line before docstring sections
+
+    # Upgrade
+    "UP007",
+]
+
+[tool.ruff.lint.per-file-ignores]
+'test_*.py'   = ['D']
+'*_test.py'   = ['D']
+'conftest.py' = ['D', 'RUF012']
+
+[tool.ruff.lint.flake8-pytest-style]
+parametrize-names-type = "csv"
+
+[tool.ruff.lint.flake8-comprehensions]
+allow-dict-calls-with-keyword-arguments = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

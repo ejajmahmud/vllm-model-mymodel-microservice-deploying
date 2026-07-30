@@ -1,0 +1,1810 @@
+DECHART:
+    engine: transformers
+    license: mit
+    files:
+        - config.json
+    graphormer_md:
+        hfname: clefourrier/graphormer-base-pcqm4mv2
+        f_size: 191MB
+        c_time: 2023-01-05
+        m_time: 2023-02-07
+        usages: 869
+        hearts: 75
+        papers: '2106.05234'
+        config:
+            m_type: graphormer
+            m_auto: GraphormerForGraphClassification
+            processor: AutoTokenizer
+            libraries: transformers
+            architecture: GraphormerForGraphClassification
+        files:
+            - pytorch_model.bin
+
+    ultra_md:
+        hfname: mgalkin/ultra_50g
+        f_size: 848KB
+        params: 169K
+        weight: 32
+        c_time: 2023-12-01
+        m_time: 2023-12-04
+        usages: 26
+        hearts: 53
+        papers: '2310.04562'
+        config:
+            m_type: ultra
+            m_auto: AutoModel
+            libraries: transformers, safetensors
+            pipeline: feature-extraction
+            architecture: UltraForKnowledgeGraphReasoning
+        files:
+            - .gitignore
+            - model.safetensors
+            - modeling.py
+            - ultra/__init__.py
+            - ultra/base_nbfnet.py
+            - ultra/datasets.py
+            - ultra/eval.py
+            - ultra/layers.py
+            - ultra/models.py
+            - ultra/rspmm/rspmm.py
+            - ultra/rspmm/source/operator.cuh
+            - ultra/rspmm/source/rspmm.cpp
+            - ultra/rspmm/source/rspmm.cu
+            - ultra/rspmm/source/rspmm.h
+            - ultra/rspmm/source/util.cuh
+            - ultra/tasks.py
+            - ultra/util.py
+
+SUMMARIZE:
+    bart_lg:
+        hfname: facebook/bart-large-cnn
+        size: lg
+        f_size: 9GB
+        params: 406M
+        m_time: 2024-02-13
+        usages: 3118358
+        hearts: 1408
+        license: mit
+        papers: '1910.13461'
+        config:
+            m_type: bart
+            m_auto: AutoModelForSeq2SeqLM
+            libraries: transformers, safetensors
+            pipeline: text2text-generation
+            architecture: BartForConditionalGeneration
+        files:
+            - generation_config.json
+            - generation_config_for_summarization.json
+            - merges.txt
+            - vocab.json
+
+RETREND:
+    weight: 32
+    config:
+        libraries: transformers, safetensors
+    files:
+        - config.json
+        - model.safetensors
+    granite_xs:
+        hfname: ibm-granite/granite-timeseries-ttm-r1
+        size: xs
+        f_size: 5MB
+        params: 805K
+        engine: granite-tsfm
+        c_time: 2024-04-05
+        m_time: 2025-01-30
+        usages: 724369
+        hearts: 299
+        license: apache-2.0
+        papers: '2401.03955'
+        config:
+            m_type: tinytimemixer
+            m_auto: TinyTimeMixerForPrediction
+            architecture: TinyTimeMixerForPrediction
+        files:
+            - benchmarks.webp
+            - generation_config.json
+            - ttm_image.webp
+
+    families:
+        chronos:
+            chronos_lg:
+                hfname: amazon/chronos-t5-large
+                size: lg
+                f_size: 3GB
+                params: 709M
+                engine: transformers
+                c_time: 2024-02-21
+                m_time: 2025-02-17
+                usages: 246576
+                hearts: 149
+                license: apache-2.0
+                papers: 2403.07815, 1910.10683
+                config:
+                    m_type: t5
+                    m_auto: AutoModelForSeq2SeqLM
+                    processor: AutoTokenizer
+                    pipeline: text2text-generation
+                    architecture: T5ForConditionalGeneration
+                files:
+                    - generation_config.json
+
+            chronos_md:
+                hfname: amazon/chronos-t5-base
+                f_size: 806MB
+                params: 201M
+                engine: transformers
+                c_time: 2024-02-21
+                m_time: 2025-02-17
+                usages: 215221
+                hearts: 32
+                license: apache-2.0
+                papers: 2403.07815, 1910.10683
+                config:
+                    m_type: t5
+                    m_auto: AutoModelForSeq2SeqLM
+                    processor: AutoTokenizer
+                    pipeline: text2text-generation
+                    architecture: T5ForConditionalGeneration
+                files:
+                    - generation_config.json
+
+            chronos_sm:
+                hfname: amazon/chronos-t5-small
+                size: sm
+                f_size: 185MB
+                params: 46M
+                engine: transformers
+                c_time: 2024-02-21
+                m_time: 2025-02-17
+                usages: 67980448
+                hearts: 97
+                license: apache-2.0
+                papers: 2403.07815, 1910.10683
+                config:
+                    m_type: t5
+                    m_auto: AutoModelForSeq2SeqLM
+                    processor: AutoTokenizer
+                    pipeline: text2text-generation
+                    architecture: T5ForConditionalGeneration
+                files:
+                    - generation_config.json
+
+        moment:
+            moment_lg:
+                hfname: AutonLab/MOMENT-1-large
+                size: lg
+                f_size: 3GB
+                params: 346M
+                engine: transformers
+                c_time: 2024-05-09
+                m_time: 2025-03-26
+                usages: 30939
+                hearts: 75
+                license: mit
+                papers: '2402.03885'
+                config:
+                    m_auto: AutoModel
+                files:
+                    - pytorch_model.bin
+
+            moment_md:
+                hfname: AutonLab/MOMENT-1-base
+                f_size: 908MB
+                params: 113M
+                engine: transformers
+                c_time: 2024-10-12
+                m_time: 2025-03-26
+                usages: 3276
+                hearts: 4
+                license: mit
+                papers: '2402.03885'
+                config:
+                    m_auto: AutoModel
+                files:
+                    - pytorch_model.bin
+
+OMNI:
+    files:
+        - config.json
+
+    janus_md:
+        hfname: deepseek-ai/Janus-1.3B
+        f_size: 4GB
+        params: 2B
+        engine: transformers
+        weight: 16
+        c_time: 2024-10-18
+        m_time: 2025-01-27
+        usages: 4613
+        hearts: 590
+        license: mit
+        papers: '2410.13848'
+        config:
+            m_type: multi_modality
+            m_auto: AutoModel
+            libraries: transformers, safetensors
+        files:
+            - model.safetensors
+            - preprocessor_config.json
+            - processor_config.json
+            - special_tokens_map.json
+            - tokenizer.json
+            - tokenizer_config.json
+
+    families:
+        apple-4m:
+            engine: ml-4m
+            weight: 32
+            m_time: 2024-10-07
+            license: other
+            papers: 2312.06647, 2406.09406
+            config:
+                libraries: safetensors
+            files:
+                - model.safetensors
+            4m21_md:
+                hfname: EPFL-VILAB/4M-21_B
+                f_size: 3GB
+                params: 843M
+                c_time: 2024-06-12
+                usages: 506
+                hearts: 7
+                files:
+                    - config.json
+
+            4m7_md:
+                hfname: EPFL-VILAB/4M-7_B_CC12M
+                f_size: 2GB
+                params: 445M
+                c_time: 2024-03-25
+                usages: 216
+                hearts: 16
+                files:
+                    - config.json
+
+        emu:
+            f_size: 34GB
+            params: 8B
+            engine: transformers
+            weight: 32
+            license: apache-2.0
+            papers: '2409.18869'
+            config:
+                m_type: Emu3
+                m_auto: AutoModelForCausalLM
+                libraries: transformers, safetensors
+                pipeline: text-generation
+                architecture: Emu3ForCausalLM
+            files:
+                - configuration_emu3.py
+                - emu3.tiktoken
+                - emu3_vision_tokens.txt
+                - generation_config.json
+                - model-00001-of-00007.safetensors
+                - model-00002-of-00007.safetensors
+                - model-00003-of-00007.safetensors
+                - model-00004-of-00007.safetensors
+                - model-00005-of-00007.safetensors
+                - model-00006-of-00007.safetensors
+                - model-00007-of-00007.safetensors
+                - model.safetensors.index.json
+                - modeling_emu3.py
+                - processing_emu3.py
+                - special_tokens_map.json
+                - tokenization_emu3.py
+                - tokenizer_config.json
+                - utils_emu3.py
+            emu-comp_md:
+                hfname: BAAI/Emu3-Gen
+                c_time: 2024-09-25
+                m_time: 2024-10-23
+                usages: 1203
+                hearts: 218
+                files:
+                    - config.json
+
+            emu_md:
+                hfname: BAAI/Emu3-Chat
+                c_time: 2024-09-26
+                m_time: 2024-10-24
+                usages: 209
+                hearts: 72
+                files:
+                    - config.json
+
+LISTEN:
+    families:
+        pyannote:
+            pyannote-seg_md:
+                hfname: pyannote/segmentation-3.0
+                f_size: 6MB
+                engine: pyannote-audio
+                weight: 32
+                c_time: 2023-09-22
+                m_time: 2024-05-10
+                usages: 16737326
+                hearts: 504
+                usecase: Detect and temporally segment speech
+                license: mit
+                files:
+                    - config.yaml
+                    - pytorch_model.bin
+
+            pyannote_md:
+                hfname: pyannote/speaker-diarization-3.1
+                f_size: 11MB
+                engine: pyannote-audio
+                weight: 32
+                c_time: 2023-11-16
+                m_time: 2024-05-10
+                usages: 14173541
+                hearts: 923
+                usecase: Temporal annotation of multiple speakers
+                license: mit
+                papers: 2111.14448, 2012.01477
+                files:
+                    - config.yaml
+                    - handler.py
+                    - requirements.txt
+
+ANIMATE:
+    engine: diffusers
+    config:
+        libraries: diffusers, safetensors
+    hallo_md:
+        hfname: fudan-generative-ai/hallo2
+        f_size: 13GB
+        c_time: 2024-10-13
+        m_time: 2024-11-05
+        hearts: 127
+        usecase: Animate personas
+        license: mit
+        papers: '2410.07718'
+        files:
+            - CodeFormer/codeformer.pth
+            - CodeFormer/vqgan_code1024.pth
+            - audio_separator/Kim_Vocal_2.onnx
+            - audio_separator/download_checks.json
+            - audio_separator/mdx_model_data.json
+            - audio_separator/vr_model_data.json
+            - face_analysis/models/1k3d68.onnx
+            - face_analysis/models/2d106det.onnx
+            - face_analysis/models/face_landmarker_v2_with_blendshapes.task
+            - face_analysis/models/genderage.onnx
+            - face_analysis/models/glintr100.onnx
+            - face_analysis/models/scrfd_10g_bnkps.onnx
+            - facelib/detection_Resnet50_Final.pth
+            - facelib/detection_mobilenet0.25_Final.pth
+            - facelib/parsing_parsenet.pth
+            - facelib/yolov5l-face.pth
+            - facelib/yolov5n-face.pth
+            - hallo2/net.pth
+            - hallo2/net_g.pth
+            - motion_module/mm_sd_v15_v2.ckpt
+            - realesrgan/RealESRGAN_x2plus.pth
+            - sd-vae-ft-mse/README.md
+            - sd-vae-ft-mse/config.json
+            - sd-vae-ft-mse/diffusion_pytorch_model.safetensors
+            - stable-diffusion-v1-5/unet/config.json
+            - stable-diffusion-v1-5/unet/diffusion_pytorch_model.safetensors
+            - wav2vec/wav2vec2-base-960h/README.md
+            - wav2vec/wav2vec2-base-960h/config.json
+            - wav2vec/wav2vec2-base-960h/feature_extractor_config.json
+            - wav2vec/wav2vec2-base-960h/model.safetensors
+            - wav2vec/wav2vec2-base-960h/preprocessor_config.json
+            - wav2vec/wav2vec2-base-960h/special_tokens_map.json
+            - wav2vec/wav2vec2-base-960h/tokenizer_config.json
+            - wav2vec/wav2vec2-base-960h/vocab.json
+
+REDRAW:
+    jasper-upscaler_md:
+        hfname: jasperai/Flux.1-dev-Controlnet-Upscaler
+        f_size: 4GB
+        weight: 16
+        c_time: 2024-09-23
+        m_time: 2025-03-22
+        usages: 17556
+        hearts: 750
+        license: other
+        files:
+            - config.json
+            - diffusion_pytorch_model.safetensors
+
+    pix2pix_md:
+        hfname: timbrooks/instruct-pix2pix
+        f_size: 32GB
+        c_time: 2023-01-20
+        m_time: 2023-07-05
+        usages: 66508
+        hearts: 1122
+        license: mit
+        papers: '2211.09800'
+        files:
+            - feature_extractor/preprocessor_config.json
+            - instruct-pix2pix-00-22000.ckpt
+            - instruct-pix2pix-00-22000.safetensors
+            - model_index.json
+            - safety_checker/config.json
+            - safety_checker/model.fp16.safetensors
+            - safety_checker/model.safetensors
+            - safety_checker/pytorch_model.bin
+            - safety_checker/pytorch_model.fp16.bin
+            - scheduler/scheduler_config.json
+            - text_encoder/config.json
+            - text_encoder/model.fp16.safetensors
+            - text_encoder/model.safetensors
+            - text_encoder/pytorch_model.bin
+            - text_encoder/pytorch_model.fp16.bin
+            - tokenizer/merges.txt
+            - tokenizer/special_tokens_map.json
+            - tokenizer/tokenizer_config.json
+            - tokenizer/vocab.json
+            - unet/config.json
+            - unet/diffusion_pytorch_model.bin
+            - unet/diffusion_pytorch_model.fp16.bin
+            - unet/diffusion_pytorch_model.fp16.safetensors
+            - unet/diffusion_pytorch_model.safetensors
+            - vae/config.json
+            - vae/diffusion_pytorch_model.bin
+            - vae/diffusion_pytorch_model.fp16.bin
+            - vae/diffusion_pytorch_model.fp16.safetensors
+            - vae/diffusion_pytorch_model.safetensors
+
+SPEAK:
+    weight: 32
+    files:
+        - config.json
+
+    chatterbox_md:
+        hfname: ResembleAI/chatterbox
+
+    bark_md:
+        hfname: suno/bark
+        f_size: 22GB
+        params: 380M
+        engine: transformers
+        c_time: 2023-04-25
+        m_time: 2023-10-04
+        usages: 38276
+        hearts: 1369
+        license: mit
+        config:
+            m_type: bark
+            m_auto: AutoModelForTextToWaveform
+            processor: AutoProcessor
+            libraries: transformers
+            pipeline: text-to-audio
+            architecture: BarkModel
+        files:
+            - coarse.pt
+            - coarse_2.pt
+            - fine.pt
+            - fine_2.pt
+            - generation_config.json
+            - pytorch_model.bin
+            - speaker_embeddings_path.json
+            - special_tokens_map.json
+            - text.pt
+            - text_2.pt
+            - tokenizer.json
+            - tokenizer_config.json
+            - vocab.txt
+
+    melo_md:
+        hfname: myshell-ai/MeloTTS-English
+        f_size: 208MB
+        engine: transformers
+        c_time: 2024-02-29
+        m_time: 2024-12-24
+        usages: 577107
+        hearts: 282
+        license: mit
+        config:
+            m_auto: AutoModel
+            libraries: transformers
+        files:
+            - checkpoint.pth
+
+    mms-tts_md:
+        hfname: facebook/mms-tts-eng
+        f_size: 291MB
+        params: 36M
+        engine: transformers
+        c_time: 2023-08-24
+        m_time: 2023-09-06
+        usages: 20126
+        hearts: 147
+        license: cc-by-nc-4.0
+        papers: '2305.13516'
+        config:
+            m_type: vits
+            m_auto: AutoModelForTextToWaveform
+            processor: AutoTokenizer
+            libraries: transformers, safetensors
+            pipeline: text-to-audio
+            architecture: VitsModel
+        files:
+            - model.safetensors
+            - pytorch_model.bin
+            - special_tokens_map.json
+            - tokenizer_config.json
+            - vocab.json
+
+    parler_lg:
+        hfname: parler-tts/parler-tts-large-v1
+        size: lg
+        f_size: 9GB
+        params: 2B
+        engine: transformers
+        c_time: 2024-08-08
+        m_time: 2024-11-22
+        usages: 23049
+        hearts: 254
+        license: apache-2.0
+        papers: '2402.01912'
+        config:
+            m_type: parler_tts
+            m_auto: AutoModelForSeq2SeqLM
+            libraries: transformers, safetensors
+            pipeline: text2text-generation
+            architecture: ParlerTTSForConditionalGeneration
+        files:
+            - generation_config.json
+            - handler.py
+            - model-00001-of-00002.safetensors
+            - model-00002-of-00002.safetensors
+            - model.safetensors.index.json
+            - preprocessor_config.json
+            - requirements.txt
+            - special_tokens_map.json
+            - spiece.model
+            - tokenizer.json
+            - tokenizer_config.json
+
+    speech-t5_md:
+        hfname: microsoft/speecht5_tts
+        f_size: 586MB
+        engine: transformers
+        c_time: 2023-02-02
+        m_time: 2023-11-08
+        usages: 104084
+        hearts: 787
+        license: mit
+        papers: 2110.07205, 1910.09700
+        config:
+            m_type: speecht5
+            m_auto: AutoModelForTextToSpectrogram
+            processor: AutoProcessor
+            libraries: transformers
+            pipeline: text-to-audio
+            architecture: SpeechT5ForTextToSpeech
+        files:
+            - added_tokens.json
+            - preprocessor_config.json
+            - pytorch_model.bin
+            - special_tokens_map.json
+            - spm_char.model
+            - tokenizer_config.json
+
+    x-tts_md:
+        hfname: coqui/XTTS-v2
+        f_size: 2GB
+        engine: coqui
+        c_time: 2023-10-31
+        m_time: 2023-12-11
+        usages: 1953462
+        hearts: 2801
+        usecase: Voice cloning
+        license: other
+        files:
+            - dvae.pth
+            - hash.md5
+            - mel_stats.pth
+            - model.pth
+            - speakers_xtts.pth
+            - vocab.json
+
+    families:
+        whisper:
+            whisper_lg:
+                hfname: openai/whisper-large-v3-turbo
+                size: lg
+                f_size: 2GB
+                params: 809M
+                engine: transformers
+                weight: 16
+                c_time: 2024-10-01
+                m_time: 2024-10-04
+                usages: 3378367
+                hearts: 2449
+                license: mit
+                papers: '2212.04356'
+                config:
+                    m_type: whisper
+                    m_auto: AutoModelForSpeechSeq2Seq
+                    processor: AutoProcessor
+                    libraries: transformers, safetensors
+                    pipeline: automatic-speech-recognition
+                    architecture: WhisperForConditionalGeneration
+                files:
+                    - added_tokens.json
+                    - config.json
+                    - generation_config.json
+                    - merges.txt
+                    - model.safetensors
+                    - normalizer.json
+                    - preprocessor_config.json
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+                    - vocab.json
+
+            whisper_sm:
+                hfname: openai/whisper-small
+                size: sm
+                f_size: 4GB
+                params: 242M
+                engine: transformers
+                weight: 32
+                c_time: 2022-09-26
+                m_time: 2024-02-29
+                usages: 1308823
+                hearts: 403
+                license: apache-2.0
+                papers: '2212.04356'
+                config:
+                    m_type: whisper
+                    m_auto: AutoModelForSpeechSeq2Seq
+                    processor: AutoProcessor
+                    libraries: transformers, safetensors
+                    pipeline: automatic-speech-recognition
+                    architecture: WhisperForConditionalGeneration
+                files:
+                    - added_tokens.json
+                    - config.json
+                    - flax_model.msgpack
+                    - generation_config.json
+                    - merges.txt
+                    - model.safetensors
+                    - normalizer.json
+                    - preprocessor_config.json
+                    - pytorch_model.bin
+                    - special_tokens_map.json
+                    - tf_model.h5
+                    - tokenizer.json
+                    - tokenizer_config.json
+                    - vocab.json
+
+        tango:
+            f_size: 5GB
+            engine: transformers
+            c_time: 2024-04-13
+            license: cc-by-nc-sa-4.0
+            papers: '2404.09956'
+            config:
+                m_auto: AutoModel
+                libraries: transformers
+            files:
+                - main_config.json
+                - pytorch_model_main.bin
+                - pytorch_model_stft.bin
+                - pytorch_model_vae.bin
+                - stft_config.json
+                - vae_config.json
+            tango_lg:
+                hfname: declare-lab/tango2-full
+                size: lg
+                m_time: 2024-12-29
+                usages: 66
+                hearts: 9
+                files:
+                    - config.json
+                    - handler.py
+
+            tango_md:
+                hfname: declare-lab/tango2
+                m_time: 2024-04-16
+                usages: 183
+                hearts: 17
+                files:
+                    - config.json
+
+PLAY:
+    engine: transformers
+    modality: [text, music]
+    musicgen-melody_md:
+        hfname: facebook/musicgen-melody
+        f_size: 9GB
+        params: 2B
+        c_time: 2023-06-08
+        m_time: 2024-04-24
+        usages: 3198
+        hearts: 229
+        license: cc-by-nc-4.0
+        papers: '2306.05284'
+        config:
+            m_type: musicgen_melody
+            m_auto: AutoModelForTextToWaveform
+            processor: AutoTokenizer
+            libraries: transformers, safetensors
+            pipeline: text-to-audio
+            architecture: MusicgenMelodyForConditionalGeneration
+        files:
+            - compression_state_dict.bin
+            - generation_config.json
+            - model-00001-of-00002.safetensors
+            - model-00002-of-00002.safetensors
+            - model.safetensors.index.json
+            - preprocessor_config.json
+            - special_tokens_map.json
+            - spiece.model
+            - state_dict.bin
+            - tokenizer.json
+            - tokenizer_config.json
+
+    musicgen_lg:
+        hfname: facebook/musicgen-large
+        size: lg
+        f_size: 20GB
+        params: 3B
+        c_time: 2023-06-08
+        m_time: 2023-11-17
+        usages: 5091
+        hearts: 458
+        license: cc-by-nc-4.0
+        papers: '2306.05284'
+        config:
+            m_type: musicgen
+            m_auto: AutoModelForTextToWaveform
+            processor: AutoTokenizer
+            libraries: transformers
+            pipeline: text-to-audio
+            architecture: MusicgenForConditionalGeneration
+        files:
+            - compression_state_dict.bin
+            - generation_config.json
+            - preprocessor_config.json
+            - pytorch_model-00001-of-00002.bin
+            - pytorch_model-00002-of-00002.bin
+            - pytorch_model.bin.index.json
+            - special_tokens_map.json
+            - spiece.model
+            - state_dict.bin
+            - tokenizer.json
+            - tokenizer_config.json
+
+    mustango_md:
+        hfname: declare-lab/mustango
+        f_size: 12GB
+        c_time: 2023-11-15
+        m_time: 2023-12-17
+        usages: 582
+        hearts: 40
+        license: apache-2.0
+        papers: '2311.08355'
+        config:
+            m_auto: AutoModel
+            libraries: transformers
+        files:
+            - beats/microsoft-deberta-v3-large.pt
+            - chords/flan-t5-large.bin
+            - configs/main_config.json
+            - configs/music_diffusion_model_config.json
+            - configs/stft_config.json
+            - configs/vae_config.json
+            - ldm/pytorch_model_ldm.bin
+            - stft/pytorch_model_stft.bin
+            - vae/pytorch_model_vae.bin
+
+REPLAY:
+    titan_md:
+        hfname: blaise-tk/TITAN
+    resemble-enhance_md:
+        hfname: ResembleAI/resemble-enhance
+    voiceconversion_md:
+        hfname: microsoft/speecht5_vc
+
+DRAW:
+    flux_md:
+        hfname: black-forest-labs/FLUX.1-dev
+        f_size: 58GB
+        params: 12B
+        engine: diffusers
+        c_time: 2024-07-31
+        m_time: 2024-08-16
+        usages: 1681756
+        hearts: 10638
+        license: other
+        config:
+            libraries: diffusers, safetensors
+        files:
+            - ae.safetensors
+            - flux1-dev.safetensors
+            - model_index.json
+            - scheduler/scheduler_config.json
+            - text_encoder/config.json
+            - text_encoder/model.safetensors
+            - text_encoder_2/config.json
+            - text_encoder_2/model-00001-of-00002.safetensors
+            - text_encoder_2/model-00002-of-00002.safetensors
+            - text_encoder_2/model.safetensors.index.json
+            - tokenizer/merges.txt
+            - tokenizer/special_tokens_map.json
+            - tokenizer/tokenizer_config.json
+            - tokenizer/vocab.json
+            - tokenizer_2/special_tokens_map.json
+            - tokenizer_2/spiece.model
+            - tokenizer_2/tokenizer.json
+            - tokenizer_2/tokenizer_config.json
+            - transformer/config.json
+            - transformer/diffusion_pytorch_model-00001-of-00003.safetensors
+            - transformer/diffusion_pytorch_model-00002-of-00003.safetensors
+            - transformer/diffusion_pytorch_model-00003-of-00003.safetensors
+            - transformer/diffusion_pytorch_model.safetensors.index.json
+            - vae/config.json
+            - vae/diffusion_pytorch_model.safetensors
+
+    families:
+        stable-diffusion:
+            license: other
+            stable-diffusion-rt_md:
+                hfname: stabilityai/stable-diffusion-3-medium-tensorrt
+                f_size: 23GB
+                params: 2B
+                engine: tensor-rt
+                c_time: 2024-06-12
+                m_time: 2024-06-12
+                hearts: 143
+                files:
+                    - mmdit.opt/22f546a0-2815-11ef-87dd-0242c0a80102
+                    - mmdit.opt/model.onnx
+                    - mmdit_int8_v1.opt/871e89d8-287f-11ef-8a22-0242c0a80101
+                    - mmdit_int8_v1.opt/model.onnx
+                    - mmdit_int8_v2.opt/5ede6322-2888-11ef-a472-0242c0a80101
+                    - mmdit_int8_v2.opt/73796bb0-2883-11ef-a5d3-0242c0a80101
+                    - mmdit_int8_v2.opt/model.onnx
+                    - vae_decoder.opt/model.onnx
+                    - vae_encoder.opt/model.onnx
+
+            stable-diffusion_lg:
+                hfname: stabilityai/stable-diffusion-3.5-large
+                size: lg
+                f_size: 72GB
+                engine: diffusers
+                c_time: 2024-10-22
+                m_time: 2024-10-22
+                usages: 82325
+                hearts: 2917
+                papers: '2403.03206'
+                config:
+                    libraries: diffusers, safetensors
+                files:
+                    - SD3.5L_example_workflow.json
+                    - model_index.json
+                    - scheduler/scheduler_config.json
+                    - sd3.5_large.safetensors
+                    - text_encoder/config.json
+                    - text_encoder/model.fp16.safetensors
+                    - text_encoder/model.safetensors
+                    - text_encoder_2/config.json
+                    - text_encoder_2/model.fp16.safetensors
+                    - text_encoder_2/model.safetensors
+                    - text_encoder_3/config.json
+                    - text_encoder_3/model-00001-of-00002.safetensors
+                    - text_encoder_3/model-00002-of-00002.safetensors
+                    - text_encoder_3/model.fp16-00001-of-00002.safetensors
+                    - text_encoder_3/model.fp16-00002-of-00002.safetensors
+                    - text_encoder_3/model.safetensors.index.fp16.json
+                    - text_encoder_3/model.safetensors.index.json
+                    - text_encoders/README.md
+                    - text_encoders/clip_g.safetensors
+                    - text_encoders/clip_l.safetensors
+                    - text_encoders/t5xxl_fp16.safetensors
+                    - text_encoders/t5xxl_fp8_e4m3fn.safetensors
+                    - tokenizer/merges.txt
+                    - tokenizer/special_tokens_map.json
+                    - tokenizer/tokenizer_config.json
+                    - tokenizer/vocab.json
+                    - tokenizer_2/merges.txt
+                    - tokenizer_2/special_tokens_map.json
+                    - tokenizer_2/tokenizer_config.json
+                    - tokenizer_2/vocab.json
+                    - tokenizer_3/special_tokens_map.json
+                    - tokenizer_3/spiece.model
+                    - tokenizer_3/tokenizer.json
+                    - tokenizer_3/tokenizer_config.json
+                    - transformer/config.json
+                    - transformer/diffusion_pytorch_model-00001-of-00002.safetensors
+                    - transformer/diffusion_pytorch_model-00002-of-00002.safetensors
+                    - transformer/diffusion_pytorch_model.safetensors.index.json
+                    - vae/config.json
+                    - vae/diffusion_pytorch_model.safetensors
+
+            stable-diffusion_md:
+                hfname: stabilityai/stable-diffusion-3-medium-diffusers
+                f_size: 31GB
+                params: 2B
+                engine: diffusers
+                c_time: 2024-06-12
+                m_time: 2024-06-19
+                usages: 166546
+                hearts: 402
+                papers: '2403.03206'
+                config:
+                    libraries: diffusers, safetensors
+                files:
+                    - model_index.json
+                    - scheduler/scheduler_config.json
+                    - text_encoder/config.json
+                    - text_encoder/model.fp16.safetensors
+                    - text_encoder/model.safetensors
+                    - text_encoder_2/config.json
+                    - text_encoder_2/model.fp16.safetensors
+                    - text_encoder_2/model.safetensors
+                    - text_encoder_3/config.json
+                    - text_encoder_3/model-00001-of-00002.safetensors
+                    - text_encoder_3/model-00002-of-00002.safetensors
+                    - text_encoder_3/model.fp16-00001-of-00002.safetensors
+                    - text_encoder_3/model.fp16-00002-of-00002.safetensors
+                    - text_encoder_3/model.safetensors.index.fp16.json
+                    - text_encoder_3/model.safetensors.index.json
+                    - tokenizer/merges.txt
+                    - tokenizer/special_tokens_map.json
+                    - tokenizer/tokenizer_config.json
+                    - tokenizer/vocab.json
+                    - tokenizer_2/merges.txt
+                    - tokenizer_2/special_tokens_map.json
+                    - tokenizer_2/tokenizer_config.json
+                    - tokenizer_2/vocab.json
+                    - tokenizer_3/special_tokens_map.json
+                    - tokenizer_3/spiece.model
+                    - tokenizer_3/tokenizer.json
+                    - tokenizer_3/tokenizer_config.json
+                    - transformer/config.json
+                    - transformer/diffusion_pytorch_model.fp16.safetensors
+                    - transformer/diffusion_pytorch_model.safetensors
+                    - vae/config.json
+                    - vae/diffusion_pytorch_model.fp16.safetensors
+                    - vae/diffusion_pytorch_model.safetensors
+
+SHOOT:
+    engine: diffusers
+    config:
+        libraries: diffusers, safetensors
+    files:
+        - text_encoder/config.json
+        - tokenizer/special_tokens_map.json
+        - tokenizer/tokenizer_config.json
+    allegro_md:
+        hfname: rhymes-ai/Allegro
+        f_size: 44GB
+        params: 3B
+        c_time: 2024-10-16
+        m_time: 2024-10-31
+        usages: 316
+        hearts: 259
+        license: apache-2.0
+        papers: '2410.15458'
+        files:
+            - model_index.json
+            - scheduler/scheduler_config.json
+            - text_encoder/model-00001-of-00004.safetensors
+            - text_encoder/model-00002-of-00004.safetensors
+            - text_encoder/model-00003-of-00004.safetensors
+            - text_encoder/model-00004-of-00004.safetensors
+            - text_encoder/model.safetensors.index.json
+            - text_encoder/pytorch_model-00001-of-00002.bin
+            - text_encoder/pytorch_model-00002-of-00002.bin
+            - text_encoder/pytorch_model.bin.index.json
+            - tokenizer/added_tokens.json
+            - tokenizer/spiece.model
+            - transformer/config.json
+            - transformer/diffusion_pytorch_model.safetensors
+            - vae/config.json
+            - vae/diffusion_pytorch_model.safetensors
+
+    mochi_md:
+        hfname: genmo/mochi-1-preview
+        f_size: 134GB
+        c_time: 2024-10-22
+        m_time: 2024-12-18
+        usages: 17049
+        hearts: 1234
+        license: apache-2.0
+        files:
+            - decoder.safetensors
+            - dit.safetensors
+            - encoder.safetensors
+            - model_index.json
+            - scheduler/scheduler_config.json
+            - text_encoder/model-00001-of-00002.safetensors
+            - text_encoder/model-00001-of-00004.safetensors
+            - text_encoder/model-00002-of-00002.safetensors
+            - text_encoder/model-00002-of-00004.safetensors
+            - text_encoder/model-00003-of-00004.safetensors
+            - text_encoder/model-00004-of-00004.safetensors
+            - text_encoder/model.safetensors.index.json
+            - tokenizer/added_tokens.json
+            - tokenizer/spiece.model
+            - transformer/config.json
+            - transformer/diffusion_pytorch_model-00001-of-00005.safetensors
+            - transformer/diffusion_pytorch_model-00002-of-00005.safetensors
+            - transformer/diffusion_pytorch_model-00003-of-00005.safetensors
+            - transformer/diffusion_pytorch_model-00004-of-00005.safetensors
+            - transformer/diffusion_pytorch_model-00005-of-00005.safetensors
+            - transformer/diffusion_pytorch_model.bf16-00001-of-00003.safetensors
+            - transformer/diffusion_pytorch_model.bf16-00002-of-00003.safetensors
+            - transformer/diffusion_pytorch_model.bf16-00003-of-00003.safetensors
+            - transformer/diffusion_pytorch_model.safetensors.index.bf16.json
+            - transformer/diffusion_pytorch_model.safetensors.index.json
+            - vae/config.json
+            - vae/diffusion_pytorch_model.bf16.safetensors
+            - vae/diffusion_pytorch_model.safetensors
+
+    pyramid-flow_md:
+        hfname: rain1011/pyramid-flow-sd3
+        f_size: 29GB
+        c_time: 2024-10-09
+        m_time: 2024-10-30
+        hearts: 829
+        license: other
+        papers: '2410.05954'
+        files:
+            - causal_video_vae/config.json
+            - causal_video_vae/diffusion_pytorch_model.safetensors
+            - diffusion_transformer_384p/config.json
+            - diffusion_transformer_384p/diffusion_pytorch_model.safetensors
+            - diffusion_transformer_768p/config.json
+            - diffusion_transformer_768p/diffusion_pytorch_model.safetensors
+            - text_encoder/model.safetensors
+            - text_encoder_2/config.json
+            - text_encoder_2/model.safetensors
+            - text_encoder_3/config.json
+            - text_encoder_3/model-00001-of-00002.safetensors
+            - text_encoder_3/model-00002-of-00002.safetensors
+            - text_encoder_3/model.safetensors.index.json
+            - tokenizer/merges.txt
+            - tokenizer/vocab.json
+            - tokenizer_2/merges.txt
+            - tokenizer_2/special_tokens_map.json
+            - tokenizer_2/tokenizer_config.json
+            - tokenizer_2/vocab.json
+            - tokenizer_3/special_tokens_map.json
+            - tokenizer_3/spiece.model
+            - tokenizer_3/tokenizer.json
+            - tokenizer_3/tokenizer_config.json
+
+CHAT:
+    families:
+        anthropic:
+            engine: remote
+            claude_lg:
+                hfname: claude-opus-4-20250514
+            claude_md:
+                hfname: claude-sonnet-4-20250514
+            claude_sm:
+                hfname: claude-3-5-haiku-20241022
+
+        aquila:
+            aquila_md:
+                hfname: BAAI/AquilaChat2-7B
+                f_size: 29GB
+                params: 7B
+                engine: transformers
+                c_time: 2023-10-10
+                m_time: 2024-08-15
+                usages: 5670
+                hearts: 15
+                license: other
+                papers: '2408.07410'
+                config:
+                    m_type: aquila
+                    m_auto: AutoModelForCausalLM
+                    libraries: transformers
+                    pipeline: text-generation
+                    architecture: AquilaForCausalLM
+                files:
+                    - BAAI-Aquila-Model-License-Agreement.pdf
+                    - README_zh.md
+                    - added_tokens.json
+                    - config.json
+                    - configuration_aquila.py
+                    - generation_config.json
+                    - merges.txt
+                    - modeling_aquila.py
+                    - predict.py
+                    - pytorch_model-00001-of-00003.bin
+                    - pytorch_model-00002-of-00003.bin
+                    - pytorch_model-00003-of-00003.bin
+                    - pytorch_model.bin.index.json
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+                    - vocab.json
+        deepseek:
+            size: sm
+            engine: transformers
+            license: other
+            deepseek-math_sm:
+                hfname: deepseek-ai/deepseek-math-7b-instruct
+                size: sm
+                f_size: 14GB
+                params: 7B
+                weight: 16
+                c_time: 2024-02-05
+                m_time: 2024-02-06
+                usages: 6696
+                hearts: 130
+                license: other
+                papers: '2402.03300'
+                config:
+                    m_type: llama
+                    m_auto: AutoModelForCausalLM
+                    processor: AutoTokenizer
+                    libraries: transformers
+                    pipeline: text-generation
+                    architecture: LlamaForCausalLM
+                files:
+                    - config.json
+                    - generation_config.json
+                    - pytorch_model-00001-of-00002.bin
+                    - pytorch_model-00002-of-00002.bin
+                    - pytorch_model.bin.index.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+            deepseek-code_sm:
+                hfname: legraphista/DeepSeek-Coder-V2-Lite-Instruct-IMat-GGUF
+                c_time: 2024-06-14
+                m_time: 2024-07-03
+                usages: 171204
+                hearts: 444
+                papers: '2401.06066'
+                parent: deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct
+                target: DeepSeek-Coder-V2-Lite-Instruct.Q4_K.gguf
+                files:
+                    - DeepSeek-Coder-V2-Lite-Instruct.Q4_K.gguf
+
+            deepseek_sm:
+                hfname: legraphista/DeepSeek-V2-Lite-IMat-GGUF
+                c_time: 2024-05-15
+                m_time: 2024-06-25
+                usages: 51828
+                hearts: 140
+                papers: '2405.04434'
+                parent: deepseek-ai/DeepSeek-V2-Lite
+                target: DeepSeek-V2-Lite.Q4_K.gguf
+                files:
+                    - DeepSeek-V2-Lite.Q4_K.gguf
+
+        cohere-command:
+            engine: transformers
+            usecase: Multilingual tool use
+            license: cc-by-nc-4.0
+            config:
+                m_type: cohere
+                m_auto: AutoModelForCausalLM
+                processor: AutoTokenizer
+                libraries: transformers, safetensors
+                pipeline: text-generation
+                architecture: CohereForCausalLM
+            aya_lg:
+                hfname: bartowski/aya-expanse-32b-GGUF
+                size: lg
+                params: 32B
+                weight: 6
+                c_time: 2024-10-23
+                m_time: 2025-06-12
+                usages: 7988
+                hearts: 258
+                papers: 2408.14960, 2407.02552, 2406.18682, 2410.10801, 2412.04261
+                parent: CohereForAI/aya-expanse-32b
+                target: aya-expanse-32b-Q6_K.gguf
+                files:
+                    - aya-expanse-32b-Q6_K.gguf
+
+            aya_md:
+                hfname: CohereForAI/aya-expanse-8b
+                f_size: 16GB
+                params: 8B
+                weight: 16
+                c_time: 2024-10-23
+                m_time: 2025-04-15
+                usages: 26897
+                hearts: 379
+                papers: 2408.14960, 2407.02552, 2406.18682, 2410.10801, 2412.04261
+                files:
+                    - config.json
+                    - generation_config.json
+                    - model-00001-of-00004.safetensors
+                    - model-00002-of-00004.safetensors
+                    - model-00003-of-00004.safetensors
+                    - model-00004-of-00004.safetensors
+                    - model.safetensors.index.json
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+
+            commandr_lg:
+                hfname: CohereForAI/c4ai-command-r-v01-4bit
+                size: lg
+                f_size: 23GB
+                params: 19B
+                weight: 4
+                c_time: 2024-03-14
+                m_time: 2025-04-16
+                usages: 192
+                hearts: 175
+                files:
+                    - config.json
+                    - configuration_cohere.py
+                    - generation_config.json
+                    - model-00001-of-00005.safetensors
+                    - model-00002-of-00005.safetensors
+                    - model-00003-of-00005.safetensors
+                    - model-00004-of-00005.safetensors
+                    - model-00005-of-00005.safetensors
+                    - model.safetensors.index.json
+                    - special_tokens_map.json
+                    - tokenization_cohere_fast.py
+                    - tokenizer.json - tokenizer_config.json
+
+        eu-mistral:
+            weight: 16
+            files:
+                - consolidated.safetensors
+                - params.json
+            codestral_md:
+                hfname: mistralai/Mamba-Codestral-7B-v0.1
+                f_size: 29GB
+                params: 7B
+                engine: transformers
+                c_time: 2024-07-16
+                m_time: 2024-08-23
+                usages: 46483
+                hearts: 593
+                usecase: Code instruction
+                license: apache-2.0
+                config:
+                    m_auto: AutoModel
+                    libraries: transformers, safetensors
+                files:
+                    - config.json
+                    - generation_config.json
+                    - model-00001-of-00003.safetensors
+                    - model-00002-of-00003.safetensors
+                    - model-00003-of-00003.safetensors
+                    - model.safetensors.index.json
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer.model
+                    - tokenizer.model.v3
+                    - tokenizer_config.json
+
+            ministral_md:
+                hfname: mistralai/Ministral-8B-Instruct-2410
+                f_size: 32GB
+                params: 8B
+                engine: vllm
+                c_time: 2024-10-15
+                m_time: 2024-12-06
+                usages: 57204
+                hearts: 497
+                license: other
+                config:
+                    m_type: mistral
+                    libraries: safetensors
+                    architecture: MistralForCausalLM
+                files:
+                    - config.json
+                    - generation_config.json
+                    - model-00001-of-00004.safetensors
+                    - model-00002-of-00004.safetensors
+                    - model-00003-of-00004.safetensors
+                    - model-00004-of-00004.safetensors
+                    - model.safetensors.index.json
+                    - passkey_example.json
+                    - special_tokens_map.json
+                    - tekken.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+
+            pixtral_md:
+                hfname: mistralai/Pixtral-12B-2409
+                f_size: 25GB
+                params: 12B
+                engine: vllm
+                c_time: 2024-09-11
+                m_time: 2024-12-26
+                hearts: 649
+                license: apache-2.0
+                files:
+                    - tekken.json
+
+        google-gemma:
+            license: gemma
+            gemma-3n_md:
+                hfname: google/gemma-3n-E4B-it
+
+            gemma-code_md:
+                hfname: google/codegemma-7b-it-gguf
+                f_size: 50GB
+                engine: llama.cpp
+                c_time: 2024-03-21
+                m_time: 2024-06-27
+                usages: 132
+                hearts: 58
+                files:
+                    - codegemma-7b-it-f16.gguf
+                    - codegemma-7b-it.gguf
+
+            gemma_lg:
+                hfname: google/gemma-3-27b-it-qat-q4_0-gguf
+                size: lg
+                f_size: 18GB
+                engine: transformers
+                c_time: 2025-03-20
+                m_time: 2025-04-11
+                usages: 10261
+                hearts: 300
+                papers: 1905.07830, 1905.10044, 1911.11641, 1904.09728, 1705.03551, 1911.01547, 1907.10641, 1903.00161, 2009.03300, 2304.06364, 2103.03874, 2110.14168, 2311.12022, 2108.07732, 2107.03374, 2210.03057, 2106.03193, 1910.11856, 2502.12404, 2502.21228, 2404.16816, 2104.12756, 2311.16502, 2203.10244, 2404.12390, 1810.12440, 1908.02660, 2312.11805
+                files:
+                    - gemma-3-27b-it-q4_0.gguf
+                    - mmproj-model-f16-27B.gguf
+
+            gemma_md:
+                hfname: google/gemma-3-12b-it-qat-q4_0-gguf
+                f_size: 9GB
+                engine: transformers
+                c_time: 2025-03-12
+                m_time: 2025-04-11
+                usages: 93817
+                hearts: 147
+                papers: 1905.07830, 1905.10044, 1911.11641, 1904.09728, 1705.03551, 1911.01547, 1907.10641, 1903.00161, 2009.03300, 2304.06364, 2103.03874, 2110.14168, 2311.12022, 2108.07732, 2107.03374, 2210.03057, 2106.03193, 1910.11856, 2502.12404, 2502.21228, 2404.16816, 2104.12756, 2311.16502, 2203.10244, 2404.12390, 1810.12440, 1908.02660, 2312.11805
+                files:
+                    - gemma-3-12b-it-q4_0.gguf
+                    - mmproj-model-f16-12B.gguf
+
+            gemma_sm:
+                hfname: google/gemma-3-4b-it-qat-q4_0-gguf
+                size: sm
+                f_size: 4GB
+                engine: transformers
+                c_time: 2025-03-12
+                m_time: 2025-04-11
+                usages: 7650
+                hearts: 169
+                papers: 1905.07830, 1905.10044, 1911.11641, 1904.09728, 1705.03551, 1911.01547, 1907.10641, 1903.00161, 2009.03300, 2304.06364, 2103.03874, 2110.14168, 2311.12022, 2108.07732, 2107.03374, 2210.03057, 2106.03193, 1910.11856, 2502.12404, 2502.21228, 2404.16816, 2104.12756, 2311.16502, 2203.10244, 2404.12390, 1810.12440, 1908.02660, 2312.11805
+                files:
+                    - gemma-3-4b-it-q4_0.gguf
+                    - mmproj-model-f16-4B.gguf
+
+        meta-llama:
+            f_size: 217GB
+            params: 109B
+            engine: transformers
+            c_time: 2025-04-02
+            m_time: 2025-05-22
+            usages: 586841
+            hearts: 959
+            license: other
+            papers: '2204.05149'
+            config:
+                m_type: llama4
+                m_auto: AutoModelForImageTextToText
+                processor: AutoProcessor
+                libraries: transformers, safetensors
+                pipeline: image-text-to-text
+                architecture: Llama4ForConditionalGeneration
+            files:
+                - USE_POLICY.md
+                - chat_template.jinja
+                - config.json
+                - generation_config.json
+                - model-00001-of-00050.safetensors
+                - model-00002-of-00050.safetensors
+                - model-00003-of-00050.safetensors
+                - model-00004-of-00050.safetensors
+                - model-00005-of-00050.safetensors
+                - model-00006-of-00050.safetensors
+                - model-00007-of-00050.safetensors
+                - model-00008-of-00050.safetensors
+                - model-00009-of-00050.safetensors
+                - model-00010-of-00050.safetensors
+                - model-00011-of-00050.safetensors
+                - model-00012-of-00050.safetensors
+                - model-00013-of-00050.safetensors
+                - model-00014-of-00050.safetensors
+                - model-00015-of-00050.safetensors
+                - model-00016-of-00050.safetensors
+                - model-00017-of-00050.safetensors
+                - model-00018-of-00050.safetensors
+                - model-00019-of-00050.safetensors
+                - model-00020-of-00050.safetensors
+                - model-00021-of-00050.safetensors
+                - model-00022-of-00050.safetensors
+                - model-00023-of-00050.safetensors
+                - model-00024-of-00050.safetensors
+                - model-00025-of-00050.safetensors
+                - model-00026-of-00050.safetensors
+                - model-00027-of-00050.safetensors
+                - model-00028-of-00050.safetensors
+                - model-00029-of-00050.safetensors
+                - model-00030-of-00050.safetensors
+                - model-00031-of-00050.safetensors
+                - model-00032-of-00050.safetensors
+                - model-00033-of-00050.safetensors
+                - model-00034-of-00050.safetensors
+                - model-00035-of-00050.safetensors
+                - model-00036-of-00050.safetensors
+                - model-00037-of-00050.safetensors
+                - model-00038-of-00050.safetensors
+                - model-00039-of-00050.safetensors
+                - model-00040-of-00050.safetensors
+                - model-00041-of-00050.safetensors
+                - model-00042-of-00050.safetensors
+                - model-00043-of-00050.safetensors
+                - model-00044-of-00050.safetensors
+                - model-00045-of-00050.safetensors
+                - model-00046-of-00050.safetensors
+                - model-00047-of-00050.safetensors
+                - model-00048-of-00050.safetensors
+                - model-00049-of-00050.safetensors
+                - model-00050-of-00050.safetensors
+                - model.safetensors.index.json
+                - preprocessor_config.json
+                - processor_config.json
+                - special_tokens_map.json
+                - tokenizer.json
+                - tokenizer.model
+                - tokenizer_config.json
+            llama-quant_lg:
+                hfname: unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF
+                parent: meta-llama/Llama-4-Scout-17B-16E-Instruct
+                size: lg
+
+        microsoft-phi:
+            engine: transformers
+            license: mit
+            config:
+                m_auto: AutoModelForCausalLM
+                libraries: transformers, safetensors
+                pipeline: text-generation
+            phi-ens_lg:
+                hfname: microsoft/Phi-3.5-MoE-instruct
+                size: lg
+                f_size: 84GB
+                params: 42B
+                weight: 16
+                c_time: 2024-08-17
+                m_time: 2025-03-07
+                usages: 33493
+                hearts: 558
+                papers: 2404.14219, 2407.13833, 2403.06412
+                config:
+                    m_type: phimoe
+                    processor: AutoTokenizer
+                    architecture: PhiMoEForCausalLM
+                files:
+                    - CODE_OF_CONDUCT.md
+                    - SECURITY.md
+                    - added_tokens.json
+                    - config.json
+                    - configuration_phimoe.py
+                    - generation_config.json
+                    - model-00001-of-00017.safetensors
+                    - model-00002-of-00017.safetensors
+                    - model-00003-of-00017.safetensors
+                    - model-00004-of-00017.safetensors
+                    - model-00005-of-00017.safetensors
+                    - model-00006-of-00017.safetensors
+                    - model-00007-of-00017.safetensors
+                    - model-00008-of-00017.safetensors
+                    - model-00009-of-00017.safetensors
+                    - model-00010-of-00017.safetensors
+                    - model-00011-of-00017.safetensors
+                    - model-00012-of-00017.safetensors
+                    - model-00013-of-00017.safetensors
+                    - model-00014-of-00017.safetensors
+                    - model-00015-of-00017.safetensors
+                    - model-00016-of-00017.safetensors
+                    - model-00017-of-00017.safetensors
+                    - model.safetensors.index.json
+                    - modeling_phimoe.py
+                    - sample_finetune.py
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer.model
+                    - tokenizer_config.json
+
+            phi-vis_xs:
+                hfname: microsoft/Phi-3.5-vision-instruct
+                size: xs
+                f_size: 8GB
+                params: 4B
+                weight: 16
+                c_time: 2024-08-16
+                m_time: 2024-09-26
+                usages: 1042982
+                hearts: 690
+                papers: '2404.14219'
+                config:
+                    m_type: phi3_v
+                    architecture: Phi3VForCausalLM
+                files:
+                    - CODE_OF_CONDUCT.md
+                    - SECURITY.md
+                    - SUPPORT.md
+                    - config.json
+                    - configuration_phi3_v.py
+                    - generation_config.json
+                    - model-00001-of-00002.safetensors
+                    - model-00002-of-00002.safetensors
+                    - model.safetensors.index.json
+                    - modeling_phi3_v.py
+                    - preprocessor_config.json
+                    - processing_phi3_v.py
+                    - processor_config.json
+                    - sample_inference.py
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+
+            phi_md:
+                hfname: bartowski/Phi-3-medium-128k-instruct-GGUF
+                params: 14B
+                weight: 6
+                c_time: 2024-05-07
+                m_time: 2024-08-20
+                usages: 11944
+                hearts: 381
+                parent: microsoft/Phi-3-medium-128k-instruct
+                target: Phi-3-medium-128k-instruct-Q6_K.gguf
+                config:
+                    m_type: phi3
+                    processor: AutoTokenizer
+                    architecture: Phi3ForCausalLM
+                files:
+                    - Phi-3-medium-128k-instruct-Q6_K.gguf
+
+            phi_sm:
+                hfname: microsoft/Phi-3-small-8k-instruct
+                size: sm
+                f_size: 15GB
+                params: 7B
+                weight: 16
+                c_time: 2024-05-07
+                m_time: 2024-08-30
+                usages: 13674
+                hearts: 168
+                config:
+                    m_type: phi3small
+                    architecture: Phi3SmallForCausalLM
+                files:
+                    - CODE_OF_CONDUCT.md
+                    - SECURITY.md
+                    - SUPPORT.md
+                    - cl100k_base.tiktoken
+                    - config.json
+                    - configuration_phi3_small.py
+                    - generation_config.json
+                    - model-00001-of-00004.safetensors
+                    - model-00002-of-00004.safetensors
+                    - model-00003-of-00004.safetensors
+                    - model-00004-of-00004.safetensors
+                    - model.safetensors.index.json
+                    - modeling_phi3_small.py
+                    - positional_embedding.py
+                    - special_tokens_map.json
+                    - tokenization_phi3_small.py
+                    - tokenizer_config.json
+                    - triton_blocksparse_attention_layer.py
+                    - triton_flash_blocksparse_attn.py
+
+            phi_xs:
+                hfname: microsoft/Phi-3.5-mini-instruct
+                size: xs
+                f_size: 8GB
+                params: 4B
+                weight: 16
+                c_time: 2024-08-16
+                m_time: 2025-03-02
+                usages: 273929
+                hearts: 877
+                papers: 2404.14219, 2407.13833, 2403.06412
+                config:
+                    m_type: phi3
+                    processor: AutoTokenizer
+                    architecture: Phi3ForCausalLM
+                files:
+                    - CODE_OF_CONDUCT.md
+                    - SECURITY.md
+                    - added_tokens.json
+                    - config.json
+                    - configuration_phi3.py
+                    - generation_config.json
+                    - model-00001-of-00002.safetensors
+                    - model-00002-of-00002.safetensors
+                    - model.safetensors.index.json
+                    - modeling_phi3.py
+                    - sample_finetune.py
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer.model
+                    - tokenizer_config.json
+
+OCR:
+    families:
+        nougat:
+            nougat_md:
+                usecase: Transforming PDFs into Markdown.
+                hfname: facebook/nougat-base
+                f_size: 3GB
+                params: 349M
+                c_time: 23-09-21
+                m_time: 23-11-20
+                usages: 7320
+                hearts: 167
+                license: cc-by-nc-4.0
+                papers: '2308.13418'
+                config:
+                    m_type: vision-encoder-decoder
+                    processor: AutoTokenizer
+                    architecture: VisionEncoderDecoderModel
+                files:
+                    - tokenizer.json
+
+        tapas:
+            usecase: Answering questions about tables
+            engine: transformers
+            weight: 32
+            c_time: 2022-03-02
+            license: apache-2.0
+            config:
+                m_type: tapas
+                m_auto: AutoModelForTableQuestionAnswering
+                processor: AutoTokenizer
+                pipeline: table-question-answering
+                architecture: TapasForQuestionAnswering
+            files:
+                - config.json
+                - pytorch_model.bin
+                - special_tokens_map.json
+                - tf_model.h5
+                - tokenizer_config.json
+                - vocab.txt
+
+            tapas-seq_md:
+                hfname: google/tapas-base-finetuned-sqa
+                f_size: 886MB
+                m_time: 2021-11-29
+                usages: 1624
+                hearts: 6
+                papers: 2004.02349, 2010.00571
+                config:
+                    libraries: transformers
+
+            tapas-wiki_lg:
+                hfname: google/tapas-large-finetuned-wtq
+                size: lg
+                f_size: 4GB
+                params: 337M
+                m_time: 2023-09-05
+                usages: 14510
+                hearts: 145
+                papers: 2004.02349, 2010.00571, 1508.00305
+                config:
+                    libraries: transformers, safetensors
+                files:
+                    - model.safetensors
+        trocr:
+            trocr-hand_md:
+                hfname: microsoft/trocr-base-handwritten
+                f_size: 3GB
+                params: 333M
+                weight: 32
+                c_time: 22-03-02
+                m_time: 25-02-11
+                usages: 176595
+                hearts: 415
+                license: mit
+                papers: '2109.10282'
+                config:
+                    m_type: vision-encoder-decoder
+                    processor: AutoTokenizer
+                    architecture: VisionEncoderDecoderModel
+                files:
+                    - merges.txt
+                    - vocab.json
+
+            trocr_lg:
+                hfname: microsoft/trocr-large-printed
+                size: lg
+                f_size: 5GB
+                params: 608M
+                weight: 32
+                c_time: 22-03-02
+                m_time: 24-05-27
+                usages: 197189
+                hearts: 167
+                papers: '2109.10282'
+                config:
+                    m_type: vision-encoder-decoder
+                    processor: AutoTokenizer
+                    architecture: VisionEncoderDecoderModel
+                files:
+                    - merges.txt
+                    - vocab.json
+
+            trocr_md:
+                hfname: microsoft/trocr-base-printed
+                f_size: 3GB
+                params: 333M
+                weight: 32
+                c_time: 22-03-02
+                m_time: 24-05-27
+                usages: 404887
+                hearts: 176
+                papers: '2109.10282'
+                config:
+                    m_type: vision-encoder-decoder
+                    processor: AutoTokenizer
+                    architecture: VisionEncoderDecoderModel
+                files:
+                    - merges.txt
+                    - vocab.json
+
+SEE:
+    engine: transformers
+    omniparser_md:
+        hfname: microsoft/OmniParser
+        f_size: 9GB
+        engine: transformers
+        c_time: 24-10-07
+        m_time: 24-12-02
+        usages: 1970
+        hearts: 1671
+        license: mit
+        papers: '2408.00203'
+        config:
+            m_type: blip-2
+            m_auto: AutoModelForVisualQuestionAnswering
+            processor: AutoProcessor
+            libraries: transformers, safetensors
+            pipeline: visual-question-answering
+            architecture: Blip2ForConditionalGeneration
+        files:
+            - config.json
+            - icon_caption_blip2/config.json
+            - icon_caption_blip2/generation_config.json
+            - icon_caption_blip2/pytorch_model-00001-of-00002.bin
+            - icon_caption_blip2/pytorch_model-00002-of-00002.bin
+            - icon_caption_blip2/pytorch_model.bin.index.json
+            - icon_caption_florence/config.json
+            - icon_caption_florence/generation_config.json
+            - icon_caption_florence/model.safetensors
+            - icon_detect/model.safetensors
+            - icon_detect/model.yaml
+            - icon_detect_v1_5/model.yaml
+            - icon_detect_v1_5/model_v1_5.pt
+            - icon_detect_v1_5/train_args.yaml
+
+    git_md:
+        hfname: microsoft/git-base
+        f_size: 1GB
+        params: 177M
+        weight: 32
+        c_time: 22-12-06
+        m_time: 23-04-24
+        usages: 416243
+        hearts: 98
+        license: mit
+        papers: '2205.14100'
+        config:
+            m_type: git
+            processor: AutoProcessor
+            architecture: GitForCausalLM
+        files:
+            - tokenizer.json
+            - vocab.txt
+

@@ -1,0 +1,281 @@
+# LiteLLM proxy config — your personal unified OpenAI-compatible gateway.
+# Tools (Droid, Claude Code, Cursor, Cline, scripts) point at localhost:4000
+# and select a model by its `model_name` alias below. Droid, Cursor and other
+# OpenAI-compatible clients use /v1/chat/completions; Claude Code uses
+# /v1/messages (auto-translated by LiteLLM). Secrets are injected at runtime by
+# `op run` (see Taskfile / .env.op) and read here via the `os.environ/VAR`
+# references (LiteLLM resolves these at startup).
+#
+# NOTE: the string after the provider prefix in `model:` (e.g. the part after
+# `openai/`) is sent verbatim to the upstream server, so it must match the id
+# that server reports. LiteLLM does NOT env-substitute inside `model:`, so
+# those ids are literal — update them with the TODO markers below.
+model_list:
+    # ─────────────────────────────────────────────────────────────────────────
+    # Remote: GLM 5.2 via OpenRouter (provider z-ai). This is the default
+    # `glm-5.2` alias — a single hop through the gateway, authenticated with the
+    # shared OPENROUTER_API_KEY. Used by Claude Code and the other harnesses.
+    # Requires a funded OpenRouter balance (else 402).
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: glm-5.2
+      litellm_params:
+        model: openrouter/z-ai/glm-5.2
+        api_key: os.environ/OPENROUTER_API_KEY
+        num_retries: 0  # application-owned replay; never repeat a long accepted inference
+        timeout: 3660  # non-streaming deadline; just beyond the one-hour supervisor boundary
+        stream_timeout: 3660  # Droid streams, so pin the same per-deployment deadline
+        extra_body:
+            provider:
+                order: ["Wafer"]  # 2026-07-23: prioritize Wafer (operator BYOK credits),
+                allow_fallbacks: true  # fall back to other providers on Wafer errors.
+                # 2026-07-14 incident: Wafer-served GLM 5.2 inserted random characters
+                # into completions (bit corpus/critic/engine.py via an agent edit).
+                # The initial remedy was ignore:["Wafer"]; this revision restores Wafer
+                # as priority and addresses the corruption at the source via the
+                # reasoning-exclusion below + a retry-on-parse-error safety net in the
+                # critic engine (WAFER_FALLBACK_PREFS).
+            reasoning:
+                # No gateway effort: Droid sends `reasoning_effort`, and LiteLLM maps
+                # Anthropic `thinking` budgets to it; OpenRouter rejects conflicting values.
+                exclude: true  # Strip reasoning tokens from the response — the suspected
+                # Wafer corruption vector (reasoning-token leakage into the content field).
+                # The model still reasons internally; only the response is cleaned.
+      model_info:
+        mode: chat
+        supports_reasoning: true  # GLM 5.2 is a reasoning model; surfaces as Anthropic
+        # thinking blocks via the /v1/messages adapter (signatures are null, not
+        # Opus-style signed state — see docs/claude-code.md).
+    # ─────────────────────────────────────────────────────────────────────────
+    # Remote (alternate): Modal-hosted GLM 5.2 (FP8), protected by Modal Proxy
+    # Auth Tokens. Kept as `glm-5.2-modal` for when the Modal endpoint is up — it
+    # avoids OpenRouter's margin. Modal checks the Modal-Key / Modal-Secret
+    # headers; the Authorization bearer (api_key) is ignored by Modal but still
+    # sent (set it to the vLLM/SGLang --api-key if that server enforces one,
+    # otherwise any placeholder is fine). Rerun `task discover` to fix the id.
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: glm-5.2-modal
+      litellm_params:
+        model: openai/GLM-5.2-FP8  # TODO: replace with exact id from `./discover-modal-model.sh`
+        api_base: os.environ/MODAL_API_BASE
+        api_key: os.environ/MODAL_DUMMY_KEY
+        extra_headers:
+            Modal-Key: os.environ/MODAL_KEY
+            Modal-Secret: os.environ/MODAL_SECRET
+      model_info:
+        mode: chat
+    # ─────────────────────────────────────────────────────────────────────────
+    # Local: vLLM on the RTX 4090, OpenAI-compatible server on :8000.
+    # `local-coder` is the --served-model-name you launch vLLM with (see vllm/).
+    # From inside the LiteLLM container, the host is reached via
+    # host.docker.internal (mapped to host-gateway in docker-compose.yml).
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: local-coder
+      litellm_params:
+        model: openai/local-coder  # must match vLLM --served-model-name
+        api_base: os.environ/LOCAL_VLLM_API_BASE
+        api_key: os.environ/LOCAL_VLLM_API_KEY
+      model_info:
+        mode: chat
+    # Session-bounded quality route for active advisor/critic work. The raw
+    # llama.cpp endpoint is loopback-only, single-slot, and separately guarded;
+    # no automatic merge path starts it. Proxy retries would violate replay's
+    # explicit attempt/checkpoint accounting, so one dispatch is one attempt.
+    - model_name: local-bonsai-27b
+      litellm_params:
+        model: openai/ternary-bonsai-27b
+        api_base: os.environ/LOCAL_GGUF_API_BASE
+        api_key: os.environ/LOCAL_GGUF_API_KEY
+        num_retries: 0
+        timeout: 1860  # surface the server's 30-minute request deadline promptly
+      model_info:
+        mode: chat
+        supports_reasoning: true
+    # ─────────────────────────────────────────────────────────────────────────
+    # DeepSeek direct API (your own platform.deepseek.com credits). LiteLLM's
+    # native `deepseek/` provider hits https://api.deepseek.com and reads the key
+    # from DEEPSEEK_API_KEY. deepseek-chat = V3 (general), deepseek-reasoner = R1
+    # (chain-of-thought). Direct is cheaper than the same models via OpenRouter.
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: deepseek-chat
+      litellm_params:
+        model: deepseek/deepseek-chat
+        api_key: os.environ/DEEPSEEK_API_KEY
+      model_info:
+        mode: chat
+    - model_name: deepseek-reasoner
+      litellm_params:
+        model: deepseek/deepseek-reasoner
+        api_key: os.environ/DEEPSEEK_API_KEY
+      model_info:
+        mode: chat
+    # ─────────────────────────────────────────────────────────────────────────
+    # Remote: DeepSeek V4 through OpenRouter. These short aliases are the stable
+    # model names behind Robb’s Factory custom-model IDs. The clients own effort;
+    # the gateway excludes the private trace and never replays an accepted call.
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: deepseek-v4-flash
+      litellm_params:
+        model: openrouter/deepseek/deepseek-v4-flash
+        api_key: os.environ/OPENROUTER_API_KEY
+        num_retries: 0
+        timeout: 3660
+        stream_timeout: 3660
+        extra_body:
+            reasoning:
+                exclude: true
+      model_info:
+        mode: chat
+        supports_reasoning: true
+    - model_name: deepseek-v4-pro
+      litellm_params:
+        model: openrouter/deepseek/deepseek-v4-pro
+        api_key: os.environ/OPENROUTER_API_KEY
+        num_retries: 0
+        timeout: 3660
+        stream_timeout: 3660
+        extra_body:
+            reasoning:
+                exclude: true
+      model_info:
+        mode: chat
+        supports_reasoning: true
+    # ─────────────────────────────────────────────────────────────────────────
+    # Bulletin poller — cheap assessment model for the corpus-bulletin-poll
+    # semi-latent service. The poller's virtual key (litellm_bulletin_key.cred)
+    # is scoped to this one alias, so it must exist as a named route (the
+    # openrouter/* wildcard is not reachable through a key scoped to `bulletin`).
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: bulletin
+      litellm_params:
+        model: openrouter/google/gemini-2.5-flash-lite
+        api_key: os.environ/OPENROUTER_API_KEY
+        extra_body:
+            provider:
+                order: ["Wafer"]  # 2026-07-23: try Wafer first (BYOK credits), fall back if
+                allow_fallbacks: true  # it doesn't serve this model (Wafer serves GLM/Gemma).
+      model_info:
+        mode: chat
+    # ─────────────────────────────────────────────────────────────────────────
+    # Kimi K3 through OpenRouter remains an explicit premium lane. Its single
+    # upstream provider was rate-limited during the 2026-07-24 critic canary, so
+    # it is not the virtual-key-scoped everyday route.
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: kimi-k3
+      litellm_params:
+        model: openrouter/moonshotai/kimi-k3-20260715
+        api_key: os.environ/OPENROUTER_API_KEY
+        num_retries: 0
+        timeout: 86400
+        extra_body:
+            provider:
+                allow_fallbacks: false
+            reasoning:
+                exclude: true
+      model_info:
+        mode: chat
+        supports_reasoning: true
+    # ─────────────────────────────────────────────────────────────────────────
+    # GitLab MR critic — MiniMax M3 through OpenRouter, exposed under a dedicated
+    # alias so the critic service's virtual key stays scoped to one reviewed route
+    # (MEMY-225). It combines 1M context, a 512k completion capability, and broad
+    # provider availability without DeepSeek's observed always-exhaust-the-budget
+    # reasoning behavior. GLM 5.2, Kimi K3, and DeepSeek remain explicit alternates;
+    # openrouter/* is not reachable through the service key.
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: gitlab-critic
+      litellm_params:
+        model: openrouter/minimax/minimax-m3
+        api_key: os.environ/OPENROUTER_API_KEY
+        # One admitted review is one upstream attempt. The worker owns replay
+        # through a durable source+target receipt; proxy or provider retries would
+        # bypass both its spend reservation and its exact-once boundary.
+        num_retries: 0
+        timeout: 86400  # LiteLLM requires a numeric deadline; 24h is outage containment, not a routine cap.
+        extra_body:
+            provider:
+                allow_fallbacks: false
+            reasoning:
+                # MiniMax exposes native reasoning but no reasoning-effort control. Preserve its
+                # default reasoning policy and exclude the private trace from the final payload.
+                exclude: true
+      model_info:
+        mode: chat
+        supports_reasoning: true
+    # ─────────────────────────────────────────────────────────────────────────
+    # OpenRouter passthrough — the same gateway also exposes their whole catalog.
+    # Call as e.g. model "openrouter/anthropic/claude-3.7-sonnet" or
+    # "openrouter/deepseek/deepseek-chat". Key wired via .env.pp (pass://dtm-llm).
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: openrouter/*
+      litellm_params:
+        model: openrouter/*
+        api_key: os.environ/OPENROUTER_API_KEY
+        extra_body:
+            provider:
+                order: ["Wafer"]  # 2026-07-23: try Wafer first (BYOK credits); harmless for
+                allow_fallbacks: true  # models Wafer doesn't serve (OpenRouter falls back).
+                # Request-level provider prefs from lm_kwargs override these for GLM 5.2.
+    # ─────────────────────────────────────────────────────────────────────────
+    # Anthropic native passthrough — direct API (no OpenRouter margin), added for
+    # the nexus verb adapter (MEMY-434, 2026-07-16). Call as e.g. model
+    # "anthropic/claude-haiku-4-5-20251001". Key: pass://dtm-llm/anthropic/api_key
+    # via .env.pp → compose ANTHROPIC_API_KEY.
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: anthropic/*
+      litellm_params:
+        model: anthropic/*
+        api_key: os.environ/ANTHROPIC_API_KEY
+      model_info:
+        mode: chat
+    # ─────────────────────────────────────────────────────────────────────────
+    # Embeddings: OpenAI text-embedding-3-small via OpenRouter — reuses the
+    # existing funded OPENROUTER_API_KEY (no new account/key). `dimensions: 768`
+    # is the server-side default so a caller that requests no dimensions gets
+    # exactly 768: the session-registry Postgres column is a fixed
+    # `embedding vector(768)` (MEMY-583). The model natively embeds at 1536
+    # dims; text-embedding-3+ supports Matryoshka truncation via `dimensions`,
+    # and OpenRouter's /embeddings passes it through to the OpenAI upstream.
+    # Verified surviving `drop_params: true` below (scratch instance smoke
+    # test, 2026-07-18) — that setting can silently strip unsupported params.
+    # ─────────────────────────────────────────────────────────────────────────
+    - model_name: embed-768
+      litellm_params:
+        model: openrouter/openai/text-embedding-3-small
+        api_key: os.environ/OPENROUTER_API_KEY
+        dimensions: 768
+      model_info:
+        mode: embedding
+litellm_settings:
+    # Defense in depth: OTel captures structural spans and metrics, never bodies.
+    turn_off_message_logging: true
+    drop_params: true  # silently drop params an upstream model doesn't accept
+    modify_params: true  # auto-handle thinking + tool_use multi-turn gaps: if a
+    # client sends `thinking` enabled but the prior assistant tool_use turn is
+    # missing thinking_blocks, drop `thinking` for that turn instead of 400ing.
+    # Needed for non-Claude reasoning models (e.g. GLM 5.2) behind /v1/messages.
+    # NOTE: do NOT enable reasoning_auto_summary here — it makes LiteLLM send
+    # reasoning_effort as a {effort, summary} dict, which OpenRouter rejects
+    # (it wants a string enum). GLM 5.2 surfaces reasoning as Anthropic thinking
+    # blocks already; the extra flag is unnecessary and breaks the OpenRouter path.
+    num_retries: 2
+    request_timeout: 600  # seconds; generous for cold starts + long generations
+    telemetry: false
+callback_settings:
+    otel:
+        # Limit metric dimensions before the Collector applies its final closed
+        # allowlist. gen_ai.token.type is retained by LiteLLM automatically.
+        attributes:
+            include_list:
+                - gen_ai.operation.name
+                - gen_ai.system
+                - gen_ai.request.model
+                - gen_ai.framework
+general_settings:
+    master_key: os.environ/LITELLM_MASTER_KEY  # clients authenticate to the gateway with this
+    # Pool limits are per worker. One worker × two Prisma connections leaves
+    # headroom on the shared Postgres tenant instead of multiplying its default
+    # ten-connection pool across processes (MEMY-541).
+    database_connection_pool_limit: 2
+    database_connection_timeout: 10
+    database_connect_timeout: 10
+    database_socket_timeout: 300

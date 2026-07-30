@@ -1,0 +1,200 @@
+#####################
+### `0` ARGUMENTS ###
+#####################
+# ARG CUDA_VERSION=13.0.2
+# ARG PYTHON_VERSION=3.13
+# ARG TARGETPLATFORM=linux/amd64
+
+# ARG CUDA_IMAGE=nvidia/cuda:${CUDA_VERSION}-devel-ubuntu24.04
+# ARG NV_VLLM_IMAGE=nvcr.io/nvidia/vllm:25.11-py3
+
+############################
+### `1` BASE SYSTEM DEPS ###
+############################
+FROM ubuntu:22.04 AS base-system
+RUN yes| unminimize
+
+SHELL ["/bin/bash", "-c"]
+
+# Set ENV variables
+ENV LANG=C.UTF-8 \
+    DEBIAN_FRONTEND=noninteractive
+
+ENV APT_UPDATE="apt-get update" \
+    APT_INSTALL="apt-get install -y --no-install-recommends" \
+    APT_CLEANUP="rm -rf /var/lib/apt/lists/*" \
+    GIT_CLONE="git clone --depth 10" \
+    PYTORCH_CUDA_INDEX_BASE_URL=https://download.pytorch.org/whl
+
+# Install core system dependencies
+RUN $APT_UPDATE && \
+    $APT_INSTALL \
+    gcc make pkg-config sudo \
+    apt-transport-https build-essential apt-utils ca-certificates \
+    wget rsync curl openssh-client libssl-dev iputils-ping \
+    git vim mlocate ffmpeg \
+    unzip unrar zip \
+    awscli csvkit joe jq dialog \
+    man-db manpages manpages-dev manpages-posix manpages-posix-dev \
+    libsm6 libxext6 libboost-all-dev \
+    gnupg cifs-utils zlib1g software-properties-common && \
+    $APT_CLEANUP
+
+# Install Git LFS
+RUN curl -s https://packagecloud.io/install/repositories/github/git-lfs/script.deb.sh | sudo bash && \
+    $APT_INSTALL git-lfs && \
+    $APT_CLEANUP 
+
+
+##################
+### `2` PYTHON ###
+##################
+FROM base-system AS python-base
+
+# Install Python 3.11
+RUN add-apt-repository ppa:deadsnakes/ppa -y && \
+    $APT_UPDATE && \
+    $APT_INSTALL python3.11 python3.11-dev python3.11-venv python3-distutils-extra && \
+    $APT_CLEANUP
+
+# Symlink python to central executable
+RUN ln -s /usr/bin/python3.11 /usr/local/bin/python3 && \
+    ln -s /usr/bin/python3.11 /usr/local/bin/python
+
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /uvx /bin/
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_NO_CACHE=1 \
+    UV_SYSTEM_PYTHON=1 \
+    UV_NO_MANAGED_PYTHON=1 \
+    UV_TORCH_BACKEND=cu121 \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_NO_CONFIG=1 \
+    UV_INSTALL="uv pip install"
+
+
+################
+### `3` CUDA ###
+################
+FROM python-base AS cuda-base
+
+ENV NVIDIA_URL=https://developer.download.nvidia.com/compute/cuda
+
+# ------------------------
+# CUDA Toolkit (Nvidia ML)
+# ------------------------
+# SETUP
+ADD $NVIDIA_URL/repos/ubuntu2204/x86_64/cuda-ubuntu2204.pin /etc/apt/preferences.d/cuda-repository-pin-600
+ADD $NVIDIA_URL/12.0.0/local_installers/cuda-repo-ubuntu2204-12-0-local_12.0.0-525.60.13-1_amd64.deb ./
+RUN dpkg -i cuda-repo-ubuntu2204-12-0-local_12.0.0-525.60.13-1_amd64.deb && \
+    cp /var/cuda-repo-ubuntu2204-12-0-local/cuda-*-keyring.gpg /usr/share/keyrings/ && \
+    rm cuda-repo-ubuntu2204-12-0-local_12.0.0-525.60.13-1_amd64.deb
+# INSTALL
+RUN $APT_UPDATE && \
+    $APT_INSTALL cuda && \
+    $APT_CLEANUP
+
+# -----------------
+# CUDNN (Nvidia DL)
+# -----------------
+# SETUP
+RUN apt-key adv --fetch-keys $NVIDIA_URL/repos/ubuntu2204/x86_64/3bf863cc.pub && \
+    add-apt-repository "deb $NVIDIA_URL/repos/ubuntu2204/x86_64/ /"
+
+# INSTALL
+RUN $APT_UPDATE && \
+    $APT_INSTALL libcudnn8=8.9.7.29-1+cuda12.2 libcudnn8-dev=8.9.7.29-1+cuda12.2 && \
+    $APT_CLEANUP
+
+# CLEANUP
+ENV PATH=/usr/local/cuda/bin:$PATH \
+    LD_LIBRARY_PATH=/usr/local/cuda/lib64
+
+#########################
+### `5` BUILD SYSTEMS ###
+#########################
+FROM cuda-base AS build-systems
+
+# Install CMake
+RUN $GIT_CLONE https://github.com/Kitware/CMake ~/cmake && \
+    cd ~/cmake && \
+    ./bootstrap && \
+    make -j"$(nproc)" install
+
+# Install NodeJS
+RUN curl -sL https://deb.nodesource.com/setup_20.x | bash && \
+    $APT_UPDATE && \
+    $APT_INSTALL nodejs && \
+    $APT_CLEANUP
+
+
+###################
+### `4` PYTORCH ###
+###################
+FROM build-systems AS pytorch-base
+
+# Install PyTorch
+# https://pytorch.org/get-started/locally/
+RUN $UV_INSTALL torch==2.1.1
+# torchvision==0.16.1 torchaudio==2.1.1
+
+#######################
+### `6` ML PACKAGES ###
+#######################
+FROM pytorch-base AS ml-packages
+
+# Install HuggingFace packages
+# https://huggingface.co/docs/transformers/installation
+RUN $UV_INSTALL transformers safetensors tokenizers accelerate diffusers peft sentence-transformers
+
+# Install Jupyter
+# https://jupyterlab.readthedocs.io/en/stable/getting_started/installation.html#pip
+RUN $UV_INSTALL jupyterlab ipywidgets jupyterlab-git jupyterlab-vim 
+
+
+##########################
+### `7` OTHER PACKAGES ###
+##########################
+FROM ml-packages AS packages-complete
+
+# Main Package: Marker OCR
+RUN $UV_INSTALL marker-pdf
+
+# AI & DS
+RUN $UV_INSTALL \
+    scikit-image scikit-learn scipy opencv-python pillow cupy-cuda12x \
+    numpy pandas polars matplotlib seaborn dspy-ai
+
+# Networking
+RUN $UV_INSTALL \
+    anthropic gradient boto3 \
+    sqlalchemy pgvector asyncpg \
+    requests aiohttp aiofiles greenlet \
+    google-api-python-client google-auth-httplib2 google-auth-oauthlib
+
+# Utilities
+RUN $UV_INSTALL \
+    pydantic logfire pydantic-ai \
+    pandoc pyyaml jinja2 mdformat \
+    regex more-itertools tqdm
+
+# Types
+RUN $UV_INSTALL types-regex types-pillow types-pyyaml pandas-stubs
+
+#######################
+### `8` FINAL IMAGE ###
+#######################
+FROM packages-complete AS final
+
+EXPOSE 8888 6006
+
+CMD ["jupyter", "lab", \
+    "--allow-root", \
+    "--ip=0.0.0.0", \
+    "--no-browser", \
+    "--ServerApp.trust_xheaders=True", \
+    "--ServerApp.disable_check_xsrf=False", \
+    "--ServerApp.allow_remote_access=True", \
+    "--ServerApp.allow_origin=*", \
+    "--ServerApp.allow_credentials=True"]

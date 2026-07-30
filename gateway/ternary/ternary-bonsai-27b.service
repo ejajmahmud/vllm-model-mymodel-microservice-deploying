@@ -1,0 +1,49 @@
+[Unit]
+Description=Operator-session Ternary Bonsai 27B inference
+Documentation=file:///home/robbd/my/apps/model/gateway/ternary/README.md
+After=network.target
+StartLimitIntervalSec=6h
+StartLimitBurst=3
+
+[Service]
+Type=exec
+EnvironmentFile=%h/my/apps/model/gateway/ternary/config.env
+Environment=CUDA_CACHE_PATH=%t/ternary-bonsai
+Environment=XDG_CACHE_HOME=%t/ternary-bonsai
+RuntimeDirectory=ternary-bonsai
+RuntimeDirectoryMode=0700
+WorkingDirectory=/tmp
+ExecStartPre=/usr/bin/env ${TERNARY_PROJECT}/.venv/bin/python -m mymodel.ternary preflight
+ExecStart=/usr/bin/env ${TERNARY_PROJECT}/.venv/bin/python -m mymodel.ternary serve
+ExecStartPost=/usr/bin/env ${TERNARY_PROJECT}/.venv/bin/python -m mymodel.ternary wait --timeout 120
+RuntimeMaxSec=6h
+MemoryHigh=20G
+MemoryMax=28G
+TasksMax=512
+OOMPolicy=stop
+Restart=no
+KillMode=control-group
+KillSignal=SIGINT
+FinalKillSignal=SIGKILL
+SendSIGKILL=yes
+TimeoutStartSec=3min
+TimeoutStopSec=45s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+# tmpfs hides the home tree while permitting the explicit read-only binds below; `yes`
+# makes nested bind targets untraversable and prevents the venv interpreter from starting.
+ProtectHome=tmpfs
+BindReadOnlyPaths=%h/my/apps/model/.venv
+# The venv interpreter is a symlink into uv's managed Python tree; expose that target
+# explicitly rather than widening home visibility.
+BindReadOnlyPaths=%h/.local/share/uv/python
+BindReadOnlyPaths=%h/my/apps/model/mymodel
+BindReadOnlyPaths=%h/.local/share/prism-bonsai
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native

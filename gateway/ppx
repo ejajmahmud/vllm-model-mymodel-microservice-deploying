@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# ppx — run a command with the gateway's secrets injected from Proton Pass.
+# The pp successor of the retired `op run --environment $DEVENV --no-masking --`
+# idiom, scoped to THIS consumer: non-secret coords load from ./.env, then
+# ./.env.pp (pass:// refs only) resolves under the `gateway` pp agent (vault
+# dtm-llm — anything outside it is structurally invisible). See the pp-secrets
+# skill; design of record: corpus/stash/pp-design-2026-07.md.
+#
+# Usage:
+#   ppx podman compose up -d          # what the Taskfile wraps
+#   ppx printenv LITELLM_TOKEN        # the claude-glm/droid-glm one-shot fetch
+#
+# Stateless login-per-run from the sealed agent token (monthly rotation kills
+# sessions, so none is kept). Every invocation owns a unique regenerable
+# session directory under ~/.ai; pass-cli's encrypted database is not safe to
+# share between concurrent processes.
+set -euo pipefail
+
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+pass_cli="$(command -v pass-cli || echo /home/linuxbrew/.linuxbrew/bin/pass-cli)"
+
+tok="$(systemd-creds --user decrypt --name=pp_gateway_token \
+    "$HOME/.config/systemd/user/pp_gateway_token.cred" -)"
+
+export PROTON_PASS_DISABLE_TELEMETRY=1
+sessions_root="${AI_HOME:-$HOME/.ai}/pp/sessions"
+mkdir -p "$sessions_root"
+export PROTON_PASS_SESSION_DIR
+PROTON_PASS_SESSION_DIR="$(mktemp -d "$sessions_root/gateway-ppx.XXXXXX")"
+
+cleanup() {
+    local status=$?
+    trap - EXIT
+    "$pass_cli" logout --force >/dev/null 2>&1 || true
+    rm -rf -- "$PROTON_PASS_SESSION_DIR"
+    exit "$status"
+}
+trap cleanup EXIT
+
+PROTON_PASS_PERSONAL_ACCESS_TOKEN="$tok" "$pass_cli" login >/dev/null
+unset tok
+
+# Non-secret coords (committed) ride along in plain env.
+set -a
+# shellcheck disable=SC1091
+[ -f "$dir/.env" ] && . "$dir/.env"
+set +a
+
+env PROTON_PASS_AGENT_REASON="gateway ppx: ${1:-<cmd>} (${PPX_REASON:-interactive})" \
+    "$pass_cli" run --env-file "$dir/.env.pp" --no-masking -- "$@"

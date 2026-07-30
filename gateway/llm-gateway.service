@@ -1,0 +1,27 @@
+[Unit]
+Description=LiteLLM gateway (apps/model) — boot-start via gw-start (Proton Pass)
+Documentation=file:///home/robbd/my/apps/model/gateway/README.md
+# The gateway container carries `restart: unless-stopped` (compose.yaml) for
+# in-session crash recovery, but rootless podman does not re-launch it after a
+# reboot. This unit closes that gap: on boot it runs gw-start, which brings the
+# container up with secrets injected fresh from Proton Pass (ppx -> .env.pp),
+# degrading to 1Password only if Proton Pass is unreachable. A signed-out `op`
+# never affects the primary path. See the llm-gateway skill + AGENTS.md.
+Wants=network-online.target
+After=network-online.target
+OnFailure=corpus-notify-failure@%n.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# gw-start needs pass-cli (linuxbrew) + podman/curl/systemd-creds (/usr/bin).
+Environment=PATH=/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/home/robbd/my/apps/model/gateway
+ExecStart=/home/robbd/my/apps/model/gateway/gw-start
+ExecStop=/usr/bin/podman stop --time 15 llm-gateway
+# gw-start walks up to three secret paths, each gated on a ~90s readiness wait.
+TimeoutStartSec=300
+TimeoutStopSec=45
+
+[Install]
+WantedBy=default.target

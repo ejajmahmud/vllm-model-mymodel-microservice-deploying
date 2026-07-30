@@ -1,0 +1,28 @@
+services:
+  my-reader:
+    build: .
+    image: mymodel-read:latest
+    ports:
+      - 8000:8000
+
+    devices:
+      - nvidia.com/gpu=0
+
+    security_opt:
+      - label=disable
+
+    env_file:
+      - ${MY_ENV_FILE}
+
+    volumes:
+      - ${MY_DATA}/ocr_intake:/data/intake:ro
+      - ${MY_DATA}/ocr_output:/data/output:rw
+      - datalab-cache:/root/.cache/datalab/:rw
+
+
+volumes:
+  datalab-cache:
+
+# secrets:
+#   hf-token:
+#     environment: HF_TOKEN

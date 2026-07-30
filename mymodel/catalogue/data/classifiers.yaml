@@ -1,0 +1,807 @@
+SEGMENT:
+    detr_md:
+        hfname: facebook/detr-resnet-50
+        f_size: 333MB
+        params: 42M
+        engine: transformers
+        c_time: 22-03-02
+        m_time: 24-04-10
+        usages: 395987
+        hearts: 870
+        license: apache-2.0
+        papers: '2005.12872'
+        config:
+            m_type: detr
+            m_auto: AutoModelForObjectDetection
+            processor: AutoImageProcessor
+            libraries: transformers, safetensors
+            pipeline: object-detection
+            architecture: DetrForObjectDetection
+        files:
+            - pytorch_model.bin
+
+    finegrain_md:
+        hfname: finegrain/finegrain-box-segmenter
+        f_size: 190MB
+        params: 95M
+        engine: refiners
+        weight: 16
+        c_time: 24-08-29
+        m_time: 24-09-11
+        usages: 5274
+        hearts: 121
+        license: mit
+        papers: '2404.07445'
+        config:
+            libraries: safetensors
+        files:
+            - model.safetensors
+
+    omdet_xs:
+        hfname: omlab/omdet-turbo-swin-tiny-hf
+        size: xs
+        f_size: 463MB
+        params: 115M
+        engine: safetensor
+        c_time: 24-09-24
+        m_time: 24-12-18
+        usages: 23867
+        hearts: 34
+        license: apache-2.0
+        papers: '2403.06892'
+        config:
+            m_type: omdet-turbo
+            libraries: safetensors
+            architecture: OmDetTurboForObjectDetection
+        files:
+            - merges.txt
+            - special_tokens_map.json
+            - tokenizer_config.json
+            - vocab.json
+
+    families:
+        sam:
+            sam-2_lg:
+                hfname: facebook/sam2.1-hiera-large
+                size: lg
+                f_size: 898MB
+                engine: sam2
+                c_time: 24-09-24
+                m_time: 24-09-24
+                usages: 167022
+                hearts: 89
+                license: apache-2.0
+                papers: '2408.00714'
+                files:
+                    - sam2.1_hiera_l.yaml
+                    - sam2.1_hiera_large.pt
+
+            sam-ios_lg:
+                hfname: apple/coreml-sam2-large
+                size: lg
+                f_size: 457MB
+                engine: coreml
+                c_time: 24-09-13
+                m_time: 24-09-13
+                usages: 71
+                hearts: 27
+                license: apache-2.0
+                papers: '2408.00714'
+                config:
+                    libraries: coreml
+                files:
+                    - SAM2LargeImageEncoderFLOAT16.mlpackage/Data/com.apple.CoreML/model.mlmodel
+                    - SAM2LargeImageEncoderFLOAT16.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+                    - SAM2LargeImageEncoderFLOAT16.mlpackage/Manifest.json
+                    - SAM2LargeMaskDecoderFLOAT16.mlpackage/Data/com.apple.CoreML/model.mlmodel
+                    - SAM2LargeMaskDecoderFLOAT16.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+                    - SAM2LargeMaskDecoderFLOAT16.mlpackage/Manifest.json
+                    - SAM2LargePromptEncoderFLOAT16.mlpackage/Data/com.apple.CoreML/model.mlmodel
+                    - SAM2LargePromptEncoderFLOAT16.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+                    - SAM2LargePromptEncoderFLOAT16.mlpackage/Manifest.json
+
+            sam_md:
+                hfname: facebook/sam-vit-base
+                f_size: 1GB
+                params: 94M
+                engine: transformers
+                weight: 32
+                c_time: 23-04-19
+                m_time: 24-01-11
+                usages: 350396
+                hearts: 138
+                license: apache-2.0
+                papers: '2304.02643'
+                config:
+                    m_type: sam
+                    m_auto: AutoModelForMaskGeneration
+                    processor: AutoProcessor
+                    libraries: transformers, safetensors
+                    pipeline: mask-generation
+                    architecture: SamModel
+                files:
+                    - config.json
+                    - model.safetensors
+                    - preprocessor_config.json
+                    - pytorch_model.bin
+                    - tf_model.h5
+
+            sam_xs:
+                hfname: Zigeng/SlimSAM-uniform-77
+                size: xs
+                f_size: 47MB
+                params: 10M
+                engine: transformers
+                weight: 32
+                c_time: 24-01-08
+                m_time: 24-11-08
+                usages: 7613
+                hearts: 26
+                license: apache-2.0
+                papers: 2312.05284, 2304.02643
+                config:
+                    m_type: sam
+                    m_auto: AutoModelForMaskGeneration
+                    processor: AutoProcessor
+                    libraries: transformers, safetensors
+                    pipeline: mask-generation
+                    architecture: SamModel
+                files:
+                    - config.json
+                    - model.safetensors
+                    - preprocessor_config.json
+
+        table-transformer:
+            table-presence_md:
+                hfname: microsoft/table-transformer-detection
+                f_size: 231MB
+                params: 29M
+                engine: transformers
+                c_time: 22-10-14
+                m_time: 23-09-06
+                usages: 3903870
+                hearts: 363
+                license: mit
+                papers: '2110.00061'
+                config:
+                    m_type: table-transformer
+                    m_auto: AutoModelForObjectDetection
+                    processor: AutoImageProcessor
+                    libraries: transformers, safetensors
+                    pipeline: object-detection
+                    architecture: TableTransformerForObjectDetection
+                files:
+                    - pytorch_model.bin
+
+            table-structure_md:
+                hfname: microsoft/table-transformer-structure-recognition
+                f_size: 231MB
+                params: 29M
+                engine: transformers
+                c_time: 22-10-14
+                m_time: 23-09-06
+                usages: 1204979
+                hearts: 194
+                license: mit
+                papers: 2303.00716, 2110.00061
+                config:
+                    m_type: table-transformer
+                    m_auto: AutoModelForObjectDetection
+                    processor: AutoImageProcessor
+                    libraries: transformers, safetensors
+                    pipeline: object-detection
+                    architecture: TableTransformerForObjectDetection
+                files:
+                    - pytorch_model.bin
+
+        dino:
+            dino_md:
+                hfname: IDEA-Research/grounding-dino-base
+                f_size: 2GB
+                params: 233M
+                engine: transformers
+                c_time: 23-09-25
+                m_time: 24-05-12
+                usages: 944312
+                hearts: 98
+                license: apache-2.0
+                papers: '2303.05499'
+                config:
+                    m_type: grounding-dino
+                    m_auto: AutoModelForZeroShotObjectDetection
+                    processor: AutoProcessor
+                    libraries: transformers, safetensors
+                    pipeline: zero-shot-object-detection
+                    architecture: GroundingDinoForObjectDetection
+                files:
+                    - pytorch_model.bin
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+                    - vocab.txt
+
+            dino_xs:
+                hfname: IDEA-Research/grounding-dino-tiny
+                size: xs
+                f_size: 1GB
+                params: 172M
+                engine: transformers
+                c_time: 23-09-25
+                m_time: 24-05-12
+                usages: 584489
+                hearts: 77
+                license: apache-2.0
+                papers: '2303.05499'
+                config:
+                    m_type: grounding-dino
+                    m_auto: AutoModelForZeroShotObjectDetection
+                    processor: AutoProcessor
+                    libraries: transformers, safetensors
+                    pipeline: zero-shot-object-detection
+                    architecture: GroundingDinoForObjectDetection
+                files:
+                    - added_tokens.json
+                    - pytorch_model.bin
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+                    - vocab.txt
+
+        sapiens:
+            sapiens-pose_lg:
+                hfname: facebook/sapiens-pose-1b
+                m_time: 24-10-07
+                usages: 62
+                hearts: 4
+                files:
+                    - sapiens_1b_goliath_best_goliath_AP_639.pth
+
+            sapiens-seg_lg:
+                hfname: facebook/sapiens-seg-1b
+                m_time: 24-10-06
+                usages: 104
+                hearts: 4
+                files:
+                    - sapiens_1b_goliath_best_goliath_mIoU_7994_epoch_151.pth
+
+SHADE:
+    depthcrafter_md:
+        hfname: tencent/DepthCrafter
+        f_size: 3GB
+        engine: DepthCrafter
+        c_time: 24-09-14
+        m_time: 24-09-24
+        usages: 18140
+        hearts: 92
+        license: other
+        papers: '2409.02095'
+        config:
+            libraries: diffusers, safetensors
+        files:
+            - config.json
+            - diffusion_pytorch_model.safetensors
+
+    marigold_md:
+        hfname: prs-eth/marigold-depth-v1-0
+        f_size: 15GB
+        engine: diffusers
+        c_time: 23-12-05
+        m_time: 25-05-20
+        usages: 33573
+        hearts: 133
+        license: apache-2.0
+        papers: 2312.02145, 2505.09358
+        config:
+            libraries: diffusers, safetensors
+        files:
+            - model_index.json
+            - scheduler/scheduler_config.json
+            - text_encoder/config.json
+            - text_encoder/model.fp16.safetensors
+            - text_encoder/model.safetensors
+            - text_encoder/pytorch_model.bin
+            - text_encoder/pytorch_model.fp16.bin
+            - tokenizer/merges.txt
+            - tokenizer/special_tokens_map.json
+            - tokenizer/tokenizer_config.json
+            - tokenizer/vocab.json
+            - unet/config.json
+            - unet/diffusion_pytorch_model.bin
+            - unet/diffusion_pytorch_model.fp16.bin
+            - unet/diffusion_pytorch_model.fp16.safetensors
+            - unet/diffusion_pytorch_model.safetensors
+            - vae/config.json
+            - vae/diffusion_pytorch_model.bin
+            - vae/diffusion_pytorch_model.fp16.bin
+            - vae/diffusion_pytorch_model.fp16.safetensors
+            - vae/diffusion_pytorch_model.safetensors
+
+    midas_md:
+        hfname: Intel/dpt-hybrid-midas
+        f_size: 490MB
+        engine: transformers
+        c_time: 22-12-06
+        m_time: 24-02-09
+        usages: 171251
+        hearts: 96
+        license: apache-2.0
+        papers: '2103.13413'
+        config:
+            m_type: dpt
+            m_auto: AutoModelForDepthEstimation
+            processor: AutoImageProcessor
+            libraries: transformers
+            pipeline: depth-estimation
+            architecture: DPTForDepthEstimation
+        files:
+            - config.json
+            - preprocessor_config.json
+            - pytorch_model.bin
+
+    families:
+        depth-any:
+            weight: 32
+            depth-any_lg:
+                hfname: depth-anything/Depth-Anything-V2-Large-hf
+                size: lg
+                f_size: 1GB
+                params: 335M
+                engine: transformers
+                c_time: 24-06-20
+                m_time: 24-07-05
+                usages: 130141
+                hearts: 22
+                license: cc-by-nc-4.0
+                papers: 2406.09414, 2401.10891
+                config:
+                    m_type: depth_anything
+                    m_auto: AutoModelForDepthEstimation
+                    processor: AutoImageProcessor
+                    libraries: transformers, safetensors
+                    pipeline: depth-estimation
+                    architecture: DepthAnythingForDepthEstimation
+                files:
+                    - config.json
+                    - model.safetensors
+                    - preprocessor_config.json
+
+            depth-any_sm:
+                hfname: depth-anything/Depth-Anything-V2-Small-hf
+                size: sm
+                f_size: 99MB
+                params: 25M
+                engine: transformers
+                c_time: 24-06-18
+                m_time: 24-07-05
+                usages: 530427
+                hearts: 19
+                license: apache-2.0
+                papers: 2406.09414, 2401.10891
+                config:
+                    m_type: depth_anything
+                    m_auto: AutoModelForDepthEstimation
+                    processor: AutoImageProcessor
+                    libraries: transformers, safetensors
+                    pipeline: depth-estimation
+                    architecture: DepthAnythingForDepthEstimation
+                files:
+                    - config.json
+                    - model.safetensors
+                    - preprocessor_config.json
+
+        sapiens:
+            sapiens-depth_lg:
+                hfname: facebook/sapiens-depth-1b
+                m_time: 24-10-06
+                usages: 75
+                hearts: 1
+                files:
+                    - sapiens_1b_render_people_epoch_88.pth
+
+            sapiens-normals_lg:
+                hfname: facebook/sapiens-normal-1b
+                m_time: 24-09-16
+                usages: 30
+                hearts: 1
+                files:
+                    - sapiens_1b_normal_render_people_epoch_115.pth
+
+EMBED:
+    weight: 32
+    files:
+        - config.json
+    bge-m3_md:
+        hfname: BAAI/bge-m3
+        f_size: 5GB
+        engine: sentence-transformers
+        c_time: 2024-01-27
+        m_time: 2024-07-03
+        usages: 3579675
+        hearts: 2138
+        license: mit
+        papers: 2402.03216, 2004.04906, 2106.14807, 2107.05720, 2004.12832
+        config:
+            m_type: xlm-roberta
+            architecture: XLMRobertaModel
+        files:
+            - 1_Pooling/config.json
+            - colbert_linear.pt
+            - config_sentence_transformers.json
+            - imgs/.DS_Store
+            - imgs/others.webp
+            - modules.json
+            - onnx/Constant_7_attr__value
+            - onnx/config.json
+            - onnx/model.onnx
+            - onnx/model.onnx_data
+            - onnx/sentencepiece.bpe.model
+            - onnx/special_tokens_map.json
+            - onnx/tokenizer.json
+            - onnx/tokenizer_config.json
+            - pytorch_model.bin
+            - sentence_bert_config.json
+            - sentencepiece.bpe.model
+            - sparse_linear.pt
+            - special_tokens_map.json
+            - tokenizer.json
+            - tokenizer_config.json
+
+    emu-token_md:
+        hfname: BAAI/Emu3-VisionTokenizer
+        f_size: 1GB
+        params: 271M
+        engine: transformers
+        c_time: 2024-09-25
+        m_time: 2024-10-08
+        usages: 9534
+        hearts: 61
+        license: apache-2.0
+        papers: '2409.18869'
+        config:
+            m_type: Emu3VisionVQ
+            m_auto: AutoModel
+            libraries: transformers, safetensors
+            pipeline: feature-extraction
+            architecture: Emu3VisionVQModel
+        files:
+            - configuration_emu3visionvq.py
+            - image_processing_emu3visionvq.py
+            - model.safetensors
+            - modeling_emu3visionvq.py
+            - preprocessor_config.json
+
+    families:
+        mpnet:
+            mpnet_md:
+                hfname: sentence-transformers/all-mpnet-base-v2
+                f_size: 4GB
+                params: 109M
+                engine: sentence-transformers
+                c_time: 2022-03-02
+                m_time: 2025-03-06
+                usages: 18340616
+                hearts: 1094
+                license: apache-2.0
+                papers: 1904.06472, 2102.07033, 2104.08727, 1704.05179, 1810.09305
+                config:
+                    m_type: mpnet
+                    m_auto: AutoModelForMaskedLM
+                    processor: AutoTokenizer
+                    libraries: safetensors, transformers
+                    pipeline: fill-mask
+                    architecture: MPNetForMaskedLM
+                files:
+                    - 1_Pooling/config.json
+                    - config_sentence_transformers.json
+                    - data_config.json
+                    - model.safetensors
+                    - modules.json
+                    - onnx/model.onnx
+                    - onnx/model_O1.onnx
+                    - onnx/model_O2.onnx
+                    - onnx/model_O3.onnx
+                    - onnx/model_O4.onnx
+                    - onnx/model_qint8_arm64.onnx
+                    - onnx/model_qint8_avx512.onnx
+                    - onnx/model_qint8_avx512_vnni.onnx
+                    - onnx/model_quint8_avx2.onnx
+                    - openvino/openvino_model.bin
+                    - openvino/openvino_model.xml
+                    - openvino/openvino_model_qint8_quantized.bin
+                    - openvino/openvino_model_qint8_quantized.xml
+                    - pytorch_model.bin
+                    - sentence_bert_config.json
+                    - special_tokens_map.json
+                    - tokenizer.json
+                    - tokenizer_config.json
+                    - train_script.py
+                    - vocab.txt
+
+            mpnet_sm:
+                hfname: sentence-transformers/all-MiniLM-L6-v2
+                size: sm
+                f_size: 977MB
+                params: 23M
+                engine: sentence-transformers
+                c_time: 2022-03-02
+                m_time: 2025-03-06
+                usages: 92432911
+                hearts: 3569
+                license: apache-2.0
+                papers: 1904.06472, 2102.07033, 2104.08727, 1704.05179, 1810.09305
+                config:
+                    m_type: bert
+                    m_auto: AutoModel
+                    processor: AutoTokenizer
+                    libraries: safetensors, transformers
+                    pipeline: feature-extraction
+                    architecture: BertModel
+                files:
+                    - 1_Pooling/config.json
+                    - config_sentence_transformers.json
+                    - data_config.json
+                    - model.safetensors
+                    - modules.json
+                    - onnx/model.onnx
+                    - onnx/model_O1.onnx
+                    - onnx/model_O2.onnx
+                    - onnx/model_O3.onnx
+                    - onnx/model_O4.onnx
+                    - onnx/model_qint8_arm64.onnx
+                    - onnx/model_qint8_avx512.onnx
+                    - onnx/model_qint8_avx512_vnni.onnx
+                    - onnx/model_quint8_avx2.onnx
+                    - openvino/openvino_model.bin
+                    - openvino/openvino_model.xml
+                    - openvino/openvino_model_qint8_quantized.bin
+                    - openvino/openvino_model_qint8_quantized.xml
+                    - pytorch_model.bin
+                    - rust_model.ot
+                    - sentence_bert_config.json
+                    - special_tokens_map.json
+                    - tf_model.h5
+                    - tokenizer.json
+                    - tokenizer_config.json
+                    - train_script.py
+                    - vocab.txt
+
+SCORE_TEXT:
+    f_size: 2GB
+    weight: 32
+    files:
+        - config.json
+        - special_tokens_map.json
+        - tokenizer.json
+        - tokenizer_config.json
+    bge-reranker-m3_md:
+        usecase: Document similarity
+        hfname: BAAI/bge-reranker-v2-m3
+        params: 568M
+        engine: sentence-transformers
+        c_time: 24-03-15
+        m_time: 24-06-24
+        usages: 1979549
+        hearts: 682
+        license: apache-2.0
+        papers: 2312.15503, 2402.03216
+        config:
+            m_type: xlm-roberta
+            m_auto: AutoModelForSequenceClassification
+            processor: AutoTokenizer
+            libraries: safetensors, transformers
+            pipeline: text-classification
+            architecture: XLMRobertaForSequenceClassification
+        files:
+            - model.safetensors
+            - sentencepiece.bpe.model
+
+LABEL_IMAGE:
+    clip_md:
+        hfname: openai/clip-vit-base-patch32
+        engine: transformers
+        f_size: 2GB
+        weight: 32
+        c_time: 22-03-02
+        m_time: 24-02-29
+        usages: 24179552
+        hearts: 704
+        usecase: Captioning images
+        papers: 2103.00020, 1908.04913
+        config:
+            m_type: clip
+            m_auto: AutoModelForZeroShotImageClassification
+            processor: AutoProcessor
+            libraries: transformers
+            pipeline: zero-shot-image-classification
+            architecture: CLIPModel
+        files:
+            - config.json
+            - special_tokens_map.json
+            - tokenizer.json
+            - tokenizer_config.json
+            - flax_model.msgpack
+            - merges.txt
+            - preprocessor_config.json
+            - pytorch_model.bin
+            - tf_model.h5
+            - vocab.json
+
+    affect-classifier_md:
+        hfname: trpakov/vit-face-expression
+        f_size: 1GB
+        params: 86M
+        engine: transformers
+        c_time: 22-11-09
+        m_time: 25-02-20
+        usages: 1341956
+        hearts: 73
+        license: apache-2.0
+        config:
+            m_type: vit
+            m_auto: AutoModelForImageClassification
+            processor: AutoImageProcessor
+            libraries: transformers, safetensors
+            pipeline: image-classification
+            architecture: ViTForImageClassification
+        files:
+            - onnx/config.json
+            - onnx/model.onnx
+            - onnx/preprocessor_config.json
+            - pytorch_model.bin
+
+    age-classifier_md:
+        hfname: nateraw/vit-age-classifier
+        f_size: 687MB
+        params: 86M
+        engine: transformers
+        c_time: 22-03-02
+        m_time: 24-07-28
+        usages: 3188199
+        hearts: 137
+        config:
+            m_type: vit
+            m_auto: AutoModelForImageClassification
+            processor: AutoImageProcessor
+            libraries: transformers, safetensors
+            pipeline: image-classification
+            architecture: ViTForImageClassification
+        files:
+            - pytorch_model.bin
+
+    gender-classifier_md:
+        hfname: rizvandwiki/gender-classification
+        f_size: 687MB
+        params: 86M
+        engine: transformers
+        c_time: 22-12-06
+        m_time: 23-05-18
+        usages: 2394016
+        hearts: 50
+        config:
+            m_type: vit
+            m_auto: AutoModelForImageClassification
+            processor: AutoImageProcessor
+            libraries: transformers, safetensors
+            pipeline: image-classification
+            architecture: ViTForImageClassification
+        files:
+            - pytorch_model.bin
+            - runs/events.out.tfevents.1670316283.4ed123ecb4ea
+            - runs/events.out.tfevents.1670320068.4ed123ecb4ea
+
+ENCODE:
+    engine: transformers
+    weight: 32
+    c_time: 2022-03-02
+    config:
+        processor: AutoTokenizer
+    files:
+        - config.json
+        - flax_model.msgpack
+        - model.safetensors
+        - pytorch_model.bin
+        - rust_model.ot
+        - tf_model.h5
+        - tokenizer.json
+    bert_md:
+        hfname: google-bert/bert-base-uncased
+        f_size: 3GB
+        params: 110M
+        m_time: 2024-02-19
+        usages: 66519053
+        hearts: 2314
+        license: apache-2.0
+        papers: '1810.04805'
+        config:
+            m_type: bert
+            m_auto: AutoModelForMaskedLM
+            libraries: transformers, coreml, safetensors
+            pipeline: fill-mask
+            architecture: BertForMaskedLM
+        files:
+            - coreml/fill-mask/float32_model.mlpackage/Data/com.apple.CoreML/model.mlmodel
+            - coreml/fill-mask/float32_model.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+            - coreml/fill-mask/float32_model.mlpackage/Manifest.json
+            - model.onnx
+            - tokenizer_config.json
+            - vocab.txt
+
+    roberta_md:
+        hfname: FacebookAI/roberta-base
+        f_size: 3GB
+        params: 125M
+        m_time: 2024-02-19
+        usages: 8992073
+        hearts: 501
+        usecase: Unmasking missing substrings
+        license: mit
+        papers: 1907.11692, 1806.02847
+        config:
+            m_type: roberta
+            m_auto: AutoModelForMaskedLM
+            libraries: transformers, safetensors
+            pipeline: fill-mask
+            architecture: RobertaForMaskedLM
+        files:
+            - dict.txt
+            - merges.txt
+            - tokenizer_config.json
+            - vocab.json
+
+TRAIN:
+    engine: transformers
+    config:
+        libraries: transformers, safetensors
+    files:
+        - config.json
+        - generation_config.json
+    esft_md:
+        hfname: deepseek-ai/ESFT-vanilla-lite
+        f_size: 31GB
+        params: 16B
+        weight: 16
+        c_time: 2024-07-04
+        m_time: 2024-07-23
+        usages: 2163
+        hearts: 12
+        papers: '2407.01906'
+        config:
+            m_type: deepseek_v2
+            m_auto: AutoModelForCausalLM
+            pipeline: text-generation
+            architecture: DeepseekV2ForCausalLM
+        files:
+            - all_punct.txt
+            - byteVocab.txt
+            - configuration_deepseek.py
+            - model-00001-of-000004.safetensors
+            - model-00002-of-000004.safetensors
+            - model-00003-of-000004.safetensors
+            - model-00004-of-000004.safetensors
+            - model.safetensors.index.json
+            - modeling_deepseek.py
+            - tokenization_deepseek.py
+            - tokenization_deepseek_fast.py
+            - tokenizer.json
+            - tokenizer_config.json
+
+    metatree_md:
+        hfname: yzhuang/MetaTree
+        f_size: 303MB
+        params: 151M
+        weight: 32
+        c_time: 2024-02-05
+        m_time: 2024-08-15
+        usages: 89
+        hearts: 14
+        usecase: Learning decision trees
+        license: mit
+        papers: '2402.03774'
+        config:
+            m_type: llama
+            m_auto: LlamaForMetaTree
+            processor: AutoTokenizer
+            architecture: LlamaForMetaTree
+        files:
+            - model.safetensors
+
